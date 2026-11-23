@@ -12,6 +12,9 @@
 | `AGENTS.md` | Regras de codificação do projeto | Kimi | Nova regra técnica |
 | `MEMORY.md` | Histórico de funcionalidades entregues | Kimi | Feature concluída |
 | `SESSION-CONTEXT.md` | Estado atual da sessão | Kimi | A cada sessão |
+| `CLAUDE.md` | Instruções para o Claude Code: grafo do código, cofre Obsidian e rotina de encerrar sessão (as regras do projeto continuam no `AGENTS.md`) | Claude | Mudança na rotina de trabalho com o Claude |
+| `.mcp.json` | Liga o Playwright (testes visuais) neste projeto | Claude | Novo MCP do projeto |
+| `.graphifyignore` | Arquivos que o grafo do código deve ignorar (bundle gerado) | Claude | Novo arquivo gerado no repositório |
 | `ROADMAP.md` | Planejamento e fases do projeto | Kimi | Mudança de escopo |
 | `MestreProjects.md` | Padrões para TODOS os projetos | Kimi | Apenas quando David pedir "para todos" |
 | `docs/adr/ADR-NNN-*.md` | Decisões arquiteturais | Kimi | Decisão significativa |

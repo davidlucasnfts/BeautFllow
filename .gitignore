@@ -1,0 +1,6 @@
+# Grafo do código (graphify): gerado, ~8 MB, muda a cada commit.
+# Recriar com: graphify update .  (cópia de segurança fica no cofre do Obsidian)
+graphify-out/
+
+# Configuração local do Claude Code (tem caminhos do computador do David)
+.claude/
