@@ -10,7 +10,6 @@ import {
   getClientByPhone,
   getAppointmentsBySalon,
   createClient,
-  updateClient,
   createAppointment,
 } from "./queries/salon";
 import { auditAction } from "./lib/audit";
@@ -63,7 +62,8 @@ export const publicRouter = createRouter({
     }),
 
   // Busca cliente já cadastrado pelo telefone (para preencher nome no
-  // agendamento online). Retorna apenas nome e id — dados mínimos.
+  // agendamento online). LGPD: devolve só o PRIMEIRO nome, sem id, para não
+  // permitir descobrir quem é o cliente testando telefones.
   findClientByPhone: publicQuery
     .input(z.object({ slug: z.string().min(2).max(100), phone: phoneSchema }))
     .query(async ({ input }) => {
@@ -76,7 +76,7 @@ export const publicRouter = createRouter({
       }
       const client = await getClientByPhone(salon.id, input.phone);
       if (!client) return null;
-      return { id: client.id, name: client.name };
+      return { name: client.name.trim().split(/\s+/)[0] };
     }),
 
   // Horários livres de um dia (grade de 30 em 30 min, menos os ocupados)
@@ -345,18 +345,14 @@ export const publicRouter = createRouter({
       }
 
       // Cliente já existe (pelo telefone)? Reutiliza. Se não, cria.
-      // Em ambos os casos o aceite LGPD do formulário público é registrado
+      // O aceite LGPD só é registrado para cliente NOVO. Em cliente já existente
+      // não marcamos consentimento: o telefone pode ser de outra pessoa.
       let client = await getClientByPhone(salon.id, input.phone);
       if (!client) {
         client = await createClient({
           salonId: salon.id,
           name: input.name,
           phone: input.phone,
-          consentGiven: true,
-          consentGivenAt: new Date(),
-        });
-      } else if (!client.consentGiven) {
-        client = await updateClient(client.id, salon.id, {
           consentGiven: true,
           consentGivenAt: new Date(),
         });

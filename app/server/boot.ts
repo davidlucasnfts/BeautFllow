@@ -54,13 +54,19 @@ app.use(
 
 app.use(bodyLimit({ maxSize: 50 * 1024 * 1024 }));
 
+// IP do cliente: na Vercel o x-forwarded-for é definido pela plataforma
+// (primeiro valor = cliente). Usa só o primeiro item da lista.
+const clientIp = (c: { req: { header: (n: string) => string | undefined } }) =>
+  (c.req.header("x-forwarded-for") || "").split(",")[0].trim() ||
+  c.req.header("x-real-ip") ||
+  "unknown";
+
 // Rate limiting — por IP (100 req/min) e por usuário autenticado (300 req/min)
 const ipLimiter = rateLimiter({
   windowMs: 60 * 1000, // 1 minuto
   limit: 100,
   standardHeaders: "draft-6",
-  keyGenerator: c =>
-    c.req.header("x-forwarded-for") || c.req.header("x-real-ip") || "unknown",
+  keyGenerator: clientIp,
 });
 
 // Resposta em formato de erro tRPC (batch) para o cliente exibir a mensagem
@@ -84,19 +90,22 @@ const tooManyRequests = (c: {
     429
   );
 
-const authLimiter = rateLimiter({
-  windowMs: 60 * 1000,
-  limit: 20,
-  standardHeaders: "draft-6",
-  handler: tooManyRequests,
-  keyGenerator: c => {
-    const auth = c.req.header("authorization") || "";
-    return auth.slice(0, 50) || c.req.header("x-forwarded-for") || "unknown";
-  },
-});
+// Cada rota sensível tem o PRÓPRIO contador (20/min por IP), para que
+// tentativas de login não esgotem o limite do agendamento público e vice-versa.
+const strictLimiter = () =>
+  rateLimiter({
+    windowMs: 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-6",
+    handler: tooManyRequests,
+    // Chave = IP. Nunca o header Authorization (controlado por quem ataca).
+    keyGenerator: clientIp,
+  });
 
 app.use("/api/trpc/*", ipLimiter);
-app.use("/api/trpc/localAuth.*", authLimiter);
+app.use("/api/trpc/localAuth.*", strictLimiter());
+app.use("/api/trpc/invite.acceptInvite", strictLimiter());
+app.use("/api/trpc/public.findClientByPhone", strictLimiter());
 
 // Health check
 app.get("/health", async c => {
