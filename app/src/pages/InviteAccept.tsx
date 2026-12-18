@@ -37,6 +37,10 @@ export default function InviteAccept() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (invite?.hasAccount) {
+      acceptMutation.mutate({ token, password });
+      return;
+    }
     if (password.length < 8) {
       setError("A senha deve ter pelo menos 8 caracteres.");
       return;
@@ -46,7 +50,7 @@ export default function InviteAccept() {
 
   if (!token || (!isLoading && !invite)) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
+      <div className="brand-page min-h-screen flex items-center justify-center px-4">
         <Card className="w-full max-w-sm">
           <CardHeader className="text-center">
             <CardTitle className="font-serif text-2xl">
@@ -73,21 +77,25 @@ export default function InviteAccept() {
 
   if (isLoading || !invite) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
+      <div className="brand-page min-h-screen flex items-center justify-center px-4">
         <p className="text-sm text-muted-foreground">Carregando convite...</p>
       </div>
     );
   }
 
+  const hasAccount = invite.hasAccount;
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="brand-page min-h-screen flex items-center justify-center px-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="font-serif text-2xl">
             Você foi convidado(a)!
           </CardTitle>
           <p className="text-sm text-muted-foreground pt-1">
-            Crie sua senha para entrar na equipe de{" "}
+            {hasAccount
+              ? "Confirme com a senha da sua conta para entrar na equipe de"
+              : "Crie sua senha para entrar na equipe de"}{" "}
             <span className="font-medium text-foreground">
               {invite.salonName}
             </span>{" "}
@@ -100,26 +108,39 @@ export default function InviteAccept() {
               <Label htmlFor="invite-email">E-mail</Label>
               <Input id="invite-email" value={invite.email} disabled />
             </div>
+            {!hasAccount && (
+              <div className="space-y-2">
+                <Label htmlFor="invite-name">Seu nome</Label>
+                <Input
+                  id="invite-name"
+                  value={name}
+                  onChange={e => setName(onlyText(e.target.value))}
+                  placeholder="Como você é chamado(a)"
+                  required
+                />
+              </div>
+            )}
             <div className="space-y-2">
-              <Label htmlFor="invite-name">Seu nome</Label>
-              <Input
-                id="invite-name"
-                value={name}
-                onChange={e => setName(onlyText(e.target.value))}
-                placeholder="Como você é chamado(a)"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="invite-password">Crie uma senha</Label>
+              <Label htmlFor="invite-password">
+                {hasAccount ? "Sua senha atual" : "Crie uma senha"}
+              </Label>
               <PasswordInput
                 id="invite-password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder="Mínimo de 8 caracteres"
-                autoComplete="new-password"
+                placeholder={hasAccount ? "Senha que você usa para entrar" : "Mínimo de 8 caracteres"}
+                autoComplete={hasAccount ? "current-password" : "new-password"}
                 required
               />
+              {hasAccount && (
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground underline underline-offset-2"
+                  onClick={() => navigate("/login")}
+                >
+                  Esqueci minha senha
+                </button>
+              )}
             </div>
 
             {error && <p className="text-sm text-red-500">{error}</p>}
@@ -128,10 +149,17 @@ export default function InviteAccept() {
               type="submit"
               className="w-full"
               size="lg"
-              disabled={acceptMutation.isPending || name.length < 2}
+              disabled={
+                acceptMutation.isPending ||
+                (hasAccount ? password.length === 0 : name.length < 2)
+              }
             >
               <UserCheck className="h-4 w-4" />
-              {acceptMutation.isPending ? "Criando conta..." : "Entrar na equipe"}
+              {acceptMutation.isPending
+                ? hasAccount
+                  ? "Entrando..."
+                  : "Criando conta..."
+                : "Entrar na equipe"}
             </Button>
           </form>
         </CardContent>

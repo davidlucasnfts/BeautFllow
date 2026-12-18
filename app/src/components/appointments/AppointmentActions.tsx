@@ -81,7 +81,7 @@ export default function AppointmentActions({
           size="sm"
           disabled={isPending}
           onClick={stop(() => concludeQuick(appt, salon.id))}
-          className={`${btnClass} bg-green-600 text-white hover:bg-green-700`}
+          className={`${btnClass} bg-green-700 text-white hover:bg-green-800`}
         >
           <CheckCheck className="h-3 w-3" />
           {isPending ? "Concluindo..." : "Concluir"}
@@ -105,7 +105,7 @@ export default function AppointmentActions({
           type="button"
           size="sm"
           onClick={stop(() => onConclude(appt))}
-          className={`${btnClass} bg-green-600 text-white hover:bg-green-700`}
+          className={`${btnClass} bg-green-700 text-white hover:bg-green-800`}
         >
           <CheckCheck className="h-3 w-3" />
           Concluir

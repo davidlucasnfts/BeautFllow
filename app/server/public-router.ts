@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createRouter, publicQuery } from "./middleware";
-import { parseScheduleSettings, parseThemeSettings } from "@contracts/constants";
+import {
+  parseScheduleSettings,
+  parseThemeSettings,
+} from "@contracts/constants";
 import { defaultThemeForSegment } from "@contracts/segment-palettes";
 import {
   getSalonBySlug,
@@ -12,6 +15,10 @@ import {
   createClient,
   createAppointment,
 } from "./queries/salon";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { appointments } from "@db/schema";
+import { getDb } from "./queries/connection";
+import { AGENDA_LOCK_NS } from "./queries/salon";
 import { auditAction } from "./lib/audit";
 import { notifySalon } from "./lib/push";
 import {
@@ -19,8 +26,13 @@ import {
   floorToSlot,
   freeSlotsForAnyone,
   findFreeProfessional,
+  intervalsOverlap,
   type BusyAppointment,
 } from "./lib/booking";
+
+// Trava de reserva: mesmo namespace da agenda interna (AGENDA_LOCK_NS)
+const BOOKING_LOCK_NS = AGENDA_LOCK_NS;
+const MAX_ONLINE_BOOKINGS_PER_PHONE = 3;
 
 const phoneSchema = z.string().regex(/^\(\d{2}\) \d{4,5}-\d{4}$/, {
   message: "Telefone inválido. Use o formato (99) 99999-9999.",
@@ -143,7 +155,10 @@ export const publicRouter = createRouter({
         .flatMap(a => {
           if (!a.endTime) return [];
           return [
-            { start: floorToSlot(a.startTime, schedule.slotMinutes), end: a.endTime },
+            {
+              start: floorToSlot(a.startTime, schedule.slotMinutes),
+              end: a.endTime,
+            },
           ];
         });
 
@@ -200,11 +215,9 @@ export const publicRouter = createRouter({
         serviceId: z.number().int().positive(),
         professionalId: z.number().int().positive().optional(),
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        startTime: z
-          .string()
-          .regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
-            message: "Horário inválido.",
-          }),
+        startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, {
+          message: "Horário inválido.",
+        }),
         notes: z.string().max(500).optional(),
       })
     )
@@ -262,9 +275,7 @@ export const publicRouter = createRouter({
       const isoDay = (dt: Date) =>
         `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
       if (
-        !schedule.workDays.includes(
-          new Date(`${input.date}T12:00:00`).getDay()
-        )
+        !schedule.workDays.includes(new Date(`${input.date}T12:00:00`).getDay())
       ) {
         throw new TRPCError({
           code: "BAD_REQUEST",
@@ -296,7 +307,8 @@ export const publicRouter = createRouter({
       ) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Este horário está no intervalo de pausa do estabelecimento.",
+          message:
+            "Este horário está no intervalo de pausa do estabelecimento.",
         });
       }
 
@@ -304,77 +316,116 @@ export const publicRouter = createRouter({
       // Sem preferência: atribui automaticamente o primeiro profissional livre
       // (se nenhum estiver livre, o horário está cheio — evita overbooking)
       const newEnd = addMinutes(input.startTime, service.durationMinutes);
-      const dayAppointments = await getAppointmentsBySalon(
-        salon.id,
-        input.date,
-        input.date
-      );
-
-      let assignedProfessionalId = input.professionalId ?? null;
-      if (input.professionalId) {
-        const conflict = dayAppointments.find(a => {
-          if (
-            a.status === "cancelled" ||
-            a.status === "no_show" ||
-            !a.endTime
-          )
-            return false;
-          if (a.professionalId !== input.professionalId) return false;
-          return a.startTime < newEnd && a.endTime > input.startTime;
-        });
-        if (conflict) {
-          throw new TRPCError({
-            code: "CONFLICT",
-            message: "Esse horário já está ocupado. Escolha outro horário.",
-          });
-        }
-      } else if (professionals.length > 0) {
-        const free = findFreeProfessional(
-          professionals,
-          dayAppointments as BusyAppointment[],
-          input.startTime,
-          newEnd
+      // Trava por salão (pg_advisory_xact_lock): checagem de conflito e
+      // gravação acontecem juntas — duas reservas simultâneas não pegam o
+      // mesmo horário. Tudo pela mesma transação (tx).
+      const { client, appointment } = await getDb().transaction(async tx => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(${BOOKING_LOCK_NS}, ${salon.id})`
         );
-        if (!free) {
+        const dayAppointments = await getAppointmentsBySalon(
+          salon.id,
+          input.date,
+          input.date,
+          tx
+        );
+
+        let assignedProfessionalId = input.professionalId ?? null;
+        if (input.professionalId) {
+          const conflict = dayAppointments.find(a => {
+            if (
+              a.status === "cancelled" ||
+              a.status === "no_show" ||
+              !a.endTime
+            )
+              return false;
+            if (a.professionalId !== input.professionalId) return false;
+            return intervalsOverlap(a.startTime, a.endTime, input.startTime, newEnd);
+          });
+          if (conflict) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message: "Esse horário já está ocupado. Escolha outro horário.",
+            });
+          }
+        } else if (professionals.length > 0) {
+          const free = findFreeProfessional(
+            professionals,
+            dayAppointments as BusyAppointment[],
+            input.startTime,
+            newEnd
+          );
+          if (!free) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message: "Esse horário já está ocupado. Escolha outro horário.",
+            });
+          }
+          assignedProfessionalId = free.id;
+        }
+
+        // Cliente já existe (pelo telefone)? Reutiliza. Se não, cria.
+        // O aceite LGPD só é registrado para cliente NOVO. Em cliente já existente
+        // não marcamos consentimento: o telefone pode ser de outra pessoa.
+        let client = await getClientByPhone(salon.id, input.phone, tx);
+        // Limite por telefone (no banco, vale entre instâncias): evita lotar
+        // a agenda com reservas falsas usando o mesmo número
+        if (client) {
+          const today = isoDay(nowBR);
+          const [{ count }] = await tx
+            .select({ count: sql<number>`count(*)` })
+            .from(appointments)
+            .where(
+              and(
+                eq(appointments.salonId, salon.id),
+                eq(appointments.clientId, client.id),
+                eq(appointments.source, "online"),
+                inArray(appointments.status, ["scheduled", "confirmed"]),
+                sql`${appointments.appointmentDate} >= ${today}`
+              )
+            );
+          if (Number(count) >= MAX_ONLINE_BOOKINGS_PER_PHONE) {
+            throw new TRPCError({
+              code: "TOO_MANY_REQUESTS",
+              message: `Este telefone já tem ${MAX_ONLINE_BOOKINGS_PER_PHONE} agendamentos marcados. Fale com o estabelecimento pelo WhatsApp para marcar mais.`,
+            });
+          }
+        }
+        if (!client) {
+          client = await createClient(
+            {
+              salonId: salon.id,
+              name: input.name,
+              phone: input.phone,
+              consentGiven: true,
+              consentGivenAt: new Date(),
+            },
+            tx
+          );
+        }
+        if (!client) {
           throw new TRPCError({
-            code: "CONFLICT",
-            message: "Esse horário já está ocupado. Escolha outro horário.",
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Não foi possível registrar seu cadastro.",
           });
         }
-        assignedProfessionalId = free.id;
-      }
 
-      // Cliente já existe (pelo telefone)? Reutiliza. Se não, cria.
-      // O aceite LGPD só é registrado para cliente NOVO. Em cliente já existente
-      // não marcamos consentimento: o telefone pode ser de outra pessoa.
-      let client = await getClientByPhone(salon.id, input.phone);
-      if (!client) {
-        client = await createClient({
-          salonId: salon.id,
-          name: input.name,
-          phone: input.phone,
-          consentGiven: true,
-          consentGivenAt: new Date(),
-        });
-      }
-      if (!client) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Não foi possível registrar seu cadastro.",
-        });
-      }
-
-      const appointment = await createAppointment({
-        salonId: salon.id,
-        clientId: client.id,
-        serviceId: service.id,
-        professionalId: assignedProfessionalId,
-        appointmentDate: input.date,
-        startTime: input.startTime,
-        endTime: addMinutes(input.startTime, service.durationMinutes),
-        notes: input.notes ?? null,
-        source: "online",
-        status: "scheduled",
+        const appointment = await createAppointment(
+          {
+            salonId: salon.id,
+            clientId: client.id,
+            serviceId: service.id,
+            professionalId: assignedProfessionalId,
+            appointmentDate: input.date,
+            startTime: input.startTime,
+            endTime: addMinutes(input.startTime, service.durationMinutes),
+            notes: input.notes ?? null,
+            source: "online",
+            status: "scheduled",
+          },
+          tx
+        );
+        return { client, appointment };
       });
 
       await auditAction(
@@ -391,10 +442,9 @@ export const publicRouter = createRouter({
       // (não bloqueia o agendamento se o push falhar)
       try {
         const startTimeFormatted = input.startTime.slice(0, 5);
-        const dateFormatted = new Date(`${input.date}T12:00:00`).toLocaleDateString(
-          "pt-BR",
-          { day: "2-digit", month: "2-digit" }
-        );
+        const dateFormatted = new Date(
+          `${input.date}T12:00:00`
+        ).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
         await notifySalon(salon.id, {
           title: "Novo agendamento online",
           body: `${input.name} marcou ${service.name} para ${dateFormatted} às ${startTimeFormatted}.`,

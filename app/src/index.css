@@ -2,6 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Páginas do StudioFlow (inicial, login, convite, proposta) usam as cores da
+   marca: amarelo, preto e branco. O sistema logado segue o tema de cada
+   estabelecimento. Amarelo só vai em fundo de botão (texto preto); texto
+   colorido usa o dourado escuro para ter contraste. */
+@layer components {
+  .brand-page {
+    --primary: 43 87% 51%;
+    --primary-foreground: 0 0% 8%;
+    --ring: 0 0% 8%;
+    --brand-ink: 42 100% 30%;
+  }
+  .brand-page .text-primary {
+    color: hsl(var(--brand-ink));
+  }
+  .brand-page .segment-preview .text-primary {
+    color: hsl(var(--primary));
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 98%;
@@ -10,7 +29,7 @@
     --card-foreground: 340 10% 15%;
     --popover: 0 0% 100%;
     --popover-foreground: 340 10% 15%;
-    --primary: 217 91% 60%;
+    --primary: 221 83% 53%; /* azul-600: branco 5,2:1 (era 3,6) */
     --primary-foreground: 0 0% 100%;
     --secondary: 46 65% 52%;
     --secondary-foreground: 46 30% 15%;
@@ -18,11 +37,11 @@
     --muted-foreground: 340 10% 32%;
     --accent: 46 65% 52%;
     --accent-foreground: 46 30% 15%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 51%; /* vermelho-600: branco 4,8:1 (era 3,8) */
     --destructive-foreground: 0 0% 98%;
     --border: 220 13% 85%;
     --input: 340 20% 90%;
-    --ring: 217 91% 60%;
+    --ring: 221 83% 53%;
     --radius: 0.625rem;
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 340 10% 25%;

@@ -70,6 +70,19 @@ describe("intervalsOverlap", () => {
     expect(intervalsOverlap("10:00", "11:00", "09:00", "10:00")).toBe(false);
   });
 
+  it("horário do banco com segundos (12:00:00) colado no pedido (12:00) NÃO é conflito", () => {
+    expect(intervalsOverlap("11:00:00", "12:00:00", "12:00", "13:00")).toBe(false);
+    expect(intervalsOverlap("12:00", "13:00", "11:00", "12:00:00")).toBe(false);
+    expect(intervalsOverlap("11:00:00", "12:00:00", "11:30", "12:30")).toBe(true);
+  });
+
+  it("isProfessionalFree aceita o horário logo depois de um atendimento gravado com segundos", () => {
+    const appts: BusyAppointment[] = [
+      { professionalId: 1, startTime: "11:00:00", endTime: "12:00:00", status: "scheduled" },
+    ];
+    expect(isProfessionalFree(1, appts, "12:00", "13:00")).toBe(true);
+  });
+
   it("intervalos separados não são conflito", () => {
     expect(intervalsOverlap("09:00", "10:00", "10:30", "11:00")).toBe(false);
   });

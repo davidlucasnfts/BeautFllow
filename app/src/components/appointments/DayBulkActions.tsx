@@ -178,11 +178,11 @@ export default function DayBulkActions({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "start" &&
-                `Todos os atendimentos agendados ${scope === "day" ? "do dia" : "da semana"} vão para 'Em andamento'.`}
+                `Os atendimentos agendados que aparecem na tela ${scope === "day" ? "neste dia" : "nesta semana"} (respeitando os filtros) vão para 'Em andamento'.`}
               {confirm === "conclude" &&
                 `O financeiro será gerado para cada um com a comissão do profissional calculada. Total estimado: R$ ${moneyDotToBR(concludeTotal)}.`}
               {confirm === "cancel" &&
-                `Todos os atendimentos ativos ${scope === "day" ? "do dia" : "da semana"} serão cancelados. Cada um poderá ser reagendado depois, individualmente.`}
+                `Os atendimentos ativos que aparecem na tela ${scope === "day" ? "neste dia" : "nesta semana"} (respeitando os filtros) serão cancelados. Cada um poderá ser reagendado depois, individualmente.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

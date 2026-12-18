@@ -38,7 +38,7 @@ import ConfirmDeleteDialog from "@/components/ConfirmDeleteDialog";
 import { onlyText, maskPhoneBR } from "@/lib/input-masks";
 import DatePicker from "@/components/DatePicker";
 import ClientExpandedSection from "@/components/clients/ClientExpandedSection";
-import { getSegmentPalette } from "@contracts/segment-palettes";
+import { inkOn, getSegmentPalette } from "@contracts/segment-palettes";
 
 const segmentColors: Record<string, string> = {
   new: "bg-blue-100 text-blue-700",
@@ -418,7 +418,7 @@ export default function Clients() {
                       className="h-9 w-9 rounded-full flex items-center justify-center shrink-0 text-sm font-bold"
                       style={{
                         backgroundColor: `${palette.primary}2E`,
-                        color: palette.primary,
+                        color: inkOn(palette.primary),
                       }}
                     >
                       {client.name.trim().charAt(0).toLocaleUpperCase("pt-BR")}

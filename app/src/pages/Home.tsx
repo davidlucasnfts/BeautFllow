@@ -17,10 +17,7 @@ import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
 import { SocialProofSection } from "@/components/landing/SocialProofSection";
 import { CTASection } from "@/components/landing/CTASection";
 import { segmentLabels, type SalonSegment } from "@contracts/segment-labels";
-import {
-  getSegmentPalette,
-  getSegmentCssVars,
-} from "@contracts/segment-palettes";
+import { getSegmentCssVars } from "@contracts/segment-palettes";
 
 const stats = [
   { value: "5min", label: "Pronto para usar em" },
@@ -110,34 +107,31 @@ const segmentHeroCopy: Record<
 export default function Home() {
   const [segment, setSegment] = useState<SalonSegment>("beauty_salon");
   const hero = segmentHeroCopy[segment];
-  const palette = getSegmentPalette(segment);
-
-  const cssVars = getSegmentCssVars(segment);
+  // A página usa as cores da marca (amarelo, preto e branco). As cores do
+  // segmento aparecem só na prévia do sistema (DashboardMockup).
+  const segmentCssVars = getSegmentCssVars(segment);
 
   return (
-    <div
-      className="min-h-screen bg-gradient-to-b to-background"
-      style={{
-        ...cssVars,
-        backgroundImage: `linear-gradient(to bottom, ${palette.primary}10, var(--background))`,
-      }}
-    >
+    <div className="brand-page min-h-screen bg-background">
+      <div className="h-1 bg-primary" aria-hidden="true" />
       {/* Navbar */}
-      <nav className="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
-        <div className="flex items-center gap-2">
+      <nav className="flex items-center justify-between gap-2 px-3 sm:px-6 py-4 max-w-7xl mx-auto">
+        <div className="flex items-center gap-2 shrink-0">
           <img
             src="/brand/logo.png"
             alt="StudioFlow"
-            className="h-11 w-auto"
+            className="h-6 w-auto sm:h-11"
             draggable={false}
           />
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1 sm:gap-4">
           <Link to="/login">
-            <Button variant="ghost">Entrar</Button>
+            <Button variant="ghost" className="px-2 sm:px-4">
+              Entrar
+            </Button>
           </Link>
           <Link to="/login">
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button className="px-3 sm:px-4 bg-primary hover:bg-primary/90 text-primary-foreground">
               Começar Grátis
             </Button>
           </Link>
@@ -149,7 +143,7 @@ export default function Home() {
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-6xl font-serif font-extrabold tracking-tight text-foreground mb-6">
             Gestão completa para <br className="hidden md:block" />
-            <span style={{ color: palette.primary }}>{hero.title}</span>
+            {hero.title}
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-6">
             {hero.subtitle}
@@ -162,19 +156,12 @@ export default function Home() {
                 key={seg}
                 type="button"
                 onClick={() => setSegment(seg)}
-                className="rounded-full border px-4 py-2 text-sm font-medium transition-colors"
-                style={
+                aria-pressed={segment === seg}
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                   segment === seg
-                    ? {
-                        borderColor: palette.primary,
-                        backgroundColor: palette.primary,
-                        color: "#ffffff",
-                      }
-                    : {
-                        borderColor: "hsl(var(--border))",
-                        backgroundColor: "hsl(var(--background))",
-                      }
-                }
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-background hover:border-foreground/40"
+                }`}
               >
                 {segmentLabels[seg].segmentName}
               </button>
@@ -183,14 +170,7 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/login">
-              <Button
-                size="lg"
-                className="px-8"
-                style={{
-                  backgroundColor: palette.primary,
-                  color: "#ffffff",
-                }}
-              >
+              <Button size="lg" className="px-8">
                 Testar Grátis <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
@@ -208,8 +188,22 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Dashboard Mockup */}
-        <DashboardMockup />
+        {/* Prévia do sistema nas cores do segmento escolhido */}
+        <p className="text-center text-sm text-muted-foreground mb-4">
+          Assim fica o sistema{" "}
+          {segment === "beauty_salon"
+            ? "do seu salão"
+            : segment === "barbershop"
+              ? "da sua barbearia"
+              : "da sua clínica"}
+          . Você escolhe as cores depois.
+        </p>
+        <div
+          className="segment-preview"
+          style={segmentCssVars as React.CSSProperties}
+        >
+          <DashboardMockup />
+        </div>
       </section>
 
       {/* Stats */}
@@ -218,12 +212,7 @@ export default function Home() {
           {stats.map(s => (
             <Card key={s.label} className="text-center p-4">
               <CardContent className="pt-4">
-                <p
-                  className="text-3xl font-bold"
-                  style={{ color: palette.primary }}
-                >
-                  {s.value}
-                </p>
+                <p className="text-3xl font-bold">{s.value}</p>
                 <p className="text-sm text-muted-foreground">{s.label}</p>
               </CardContent>
             </Card>
@@ -248,10 +237,7 @@ export default function Home() {
               key={f.title}
               className="p-6 hover:shadow-md transition-shadow"
             >
-              <f.icon
-                className="h-8 w-8 mb-4"
-                style={{ color: palette.primary }}
-              />
+              <f.icon className="h-8 w-8 mb-4 text-primary" />
               <h3 className="text-lg font-semibold mb-2">{f.title}</h3>
               <p className="text-muted-foreground text-sm">{f.desc}</p>
             </Card>
@@ -288,10 +274,7 @@ export default function Home() {
               }`}
             >
               {p.highlight && (
-                <div
-                  className="absolute -top-3 left-1/2 -translate-x-1/2 text-white text-xs px-3 py-1 rounded-full font-medium"
-                  style={{ backgroundColor: palette.primary }}
-                >
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-3 py-1 rounded-full font-medium">
                   Mais Popular
                 </div>
               )}

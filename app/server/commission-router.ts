@@ -8,7 +8,7 @@ import {
   deleteProfessionalPayment,
 } from "./queries/commission";
 import { auditAction } from "./lib/audit";
-import { assertSalonAdmin } from "./lib/tenant";
+import { assertSalonAdmin, assertSameSalon } from "./lib/tenant";
 
 export const commissionRouter = createRouter({
   summary: authedQuery
@@ -79,6 +79,9 @@ export const commissionRouter = createRouter({
     )
     .mutation(async ({ input, ctx }) => {
       await assertSalonAdmin(ctx.user.id, input.salonId);
+      await assertSameSalon(input.salonId, {
+        professionalId: input.professionalId,
+      });
       const { salonId, amount, ...data } = input;
       const result = await createProfessionalPayment({
         salonId,

@@ -112,7 +112,7 @@ export function DashboardMockup() {
                 {[40, 65, 45, 80, 55, 90].map((h, i) => (
                   <div
                     key={i}
-                    className="flex-1 flex flex-col items-center gap-1"
+                    className="flex-1 h-full flex flex-col items-center justify-end gap-1"
                   >
                     <div
                       className="w-full rounded-t-sm bg-primary/80"
@@ -132,7 +132,7 @@ export function DashboardMockup() {
                     key={a.time}
                     className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-[10px] ${
                       a.status === "confirmed"
-                        ? "bg-emerald-50 border border-emerald-100"
+                        ? "bg-primary/10 border border-primary/20"
                         : "bg-amber-50 border border-amber-100"
                     }`}
                   >
@@ -154,7 +154,7 @@ export function DashboardMockup() {
       </div>
 
       {/* Floating badges */}
-      <div className="absolute -left-4 top-1/4 hidden lg:flex items-center gap-2 rounded-full border border-border/60 bg-card px-3 py-2 shadow-lg animate-pulse">
+      <div className="absolute -left-4 -top-3 hidden lg:flex items-center gap-2 rounded-full border border-border/60 bg-card px-3 py-2 shadow-lg animate-pulse">
         <div className="h-2 w-2 rounded-full bg-emerald-500" />
         <span className="text-[10px] font-medium">Agendamento confirmado</span>
       </div>

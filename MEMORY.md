@@ -145,6 +145,11 @@ SaaS multi-tenant de gestão para salões de beleza. React 19 + TypeScript + Vit
 | Botões da agenda padronizados: ordem única (Iniciar → Concluir → Concluir com adicionais → Editar → Cancelar) e grid 2 colunas no mobile — sem quebra irregular | 13/11 |
 | Auditoria de segurança completa (veredito: sólido, nenhuma vulnerabilidade crítica) + hardening: push-debug só em dev, links de convite/reset validados contra allowlist de origens | 18/11 |
 | Landing page honesta: removidas todas as promessas inexistentes (confirmações automáticas, fotos, lista de espera, QR code, depoimentos e métricas inventados, ISO 27001, "200 salões", planos pagos) — copy agora reflete só o que o app entrega | 18/11 |
+| Marca nova aplicada (símbolo S âmbar, nome em Cormorant Garamond) em logo, ícones e páginas de entrada | 07/12 |
+| Segurança da Etapa 2: 9 achados corrigidos (convites, login, sessão, push, ações em massa) e regra do banco que bloqueia acesso direto pela internet (migration 017, aplicada só no banco de teste) | 09/12 |
+| Fluxos testados ponta a ponta (32/32): concluir não duplica lançamento, comissão sempre calculada, estornos descontados do ganho líquido, agenda recusa horário ocupado com aviso claro | 14/12 |
+| Acessibilidade: todos os 9 temas com contraste mínimo AA, foco visível, campos com rótulo para leitor de tela, calendário em português; Lilás Luxo escurecido | 15/12 |
+| Homologação local aprovada pelo David (temas distintos, notificação no celular, navegação de dias na agenda) | 18/12 |
 
 ---
 

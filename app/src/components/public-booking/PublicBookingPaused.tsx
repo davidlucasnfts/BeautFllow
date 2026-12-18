@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { inkOn } from "@contracts/segment-palettes";
 import { Clock, Phone } from "lucide-react";
 import PublicBookingHeader from "./PublicBookingHeader";
 
@@ -29,7 +30,7 @@ export default function PublicBookingPaused({
             className="mx-auto h-14 w-14 rounded-full flex items-center justify-center"
             style={{ backgroundColor: primaryColor + "22" }}
           >
-            <Clock className="h-7 w-7" style={{ color: primaryColor }} />
+            <Clock className="h-7 w-7" style={{ color: inkOn(primaryColor) }} />
           </div>
           <h2 className="text-xl font-bold text-slate-800">
             Agendamento online temporariamente pausado

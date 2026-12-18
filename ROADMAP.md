@@ -1,6 +1,6 @@
 # StudioFlow — Roadmap Estratégico
 
-> **Última atualização:** 09/11/2026 (auditoria de concorrência + funil)
+> **Última atualização:** 18/12/2026 (plano de lançamento: etapas 0–4 concluídas e homologadas)
 > **Versão:** 2.0 (revisão de negócio)
 > **Meta atual:** Fase 4 — Pronto para vender
 
@@ -261,6 +261,14 @@ Descoberta → Cadastro → Criação do salão → Ativação → 1º agendamen
 ---
 
 ## 📝 Registro de Alterações
+
+### 07–18/12/2026 — Plano de lançamento, etapas 0 a 4
+- [feat] Marca nova aplicada (logo, ícones, páginas de entrada)
+- [sec] 9 achados de segurança corrigidos; migration 017 (bloqueio da Data API) pronta, aplicada só no banco de teste
+- [fix] Financeiro: concluir não duplica lançamento, comissão automática no checkout manual, estornos descontados do ganho líquido
+- [fix] Agenda: horário ocupado é recusado com aviso; link público aceita o horário logo após um atendimento
+- [a11y] Contraste AA nos 9 temas, foco visível, rótulos de campos, calendário em português; Lilás Luxo escurecido
+- Próximo: Etapa 5 (deploy + 017 em produção com backup)
 
 ### 06/11/2026 — Configurações, edição de agendamentos e push notifications
 - [fix] Configurações: remove duplicação do card "Aparência do sistema"

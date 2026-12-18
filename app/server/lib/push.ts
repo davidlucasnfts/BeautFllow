@@ -1,3 +1,4 @@
+import { isAllowedPushEndpoint } from "./push-endpoint";
 import webPush from "web-push";
 import { env } from "./env";
 import { getSubscriptionsBySalon } from "../queries/push";
@@ -75,6 +76,11 @@ export async function sendPushNotification(
   configureWebPush();
   if (!configured) {
     throw new Error("VAPID não configurado");
+  }
+  // Defesa extra: inscrições antigas gravadas antes da validação não
+  // fazem o servidor chamar endereços fora dos serviços de push oficiais
+  if (!isAllowedPushEndpoint(endpoint)) {
+    throw new Error("Endereço de push não permitido");
   }
   await webPush.sendNotification(
     { endpoint, keys: { p256dh, auth } },

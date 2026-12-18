@@ -20,7 +20,7 @@ export default function PasswordInput(props: PasswordInputProps) {
         type="button"
         variant="ghost"
         size="icon"
-        tabIndex={-1}
+        aria-pressed={visible}
         onClick={() => setVisible(v => !v)}
         aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
         className="absolute right-0 top-0 h-full px-3 text-muted-foreground hover:bg-transparent hover:text-foreground"

@@ -13,15 +13,36 @@ import {
   getProfessionalById,
   createFinancialRecord,
   updateAppointment,
+  lockAppointmentForUpdate,
+  hasServiceRecordForAppointment,
+  lockSalonAgenda,
+  findProfessionalConflict,
 } from "./queries/salon";
+import { and, eq } from "drizzle-orm";
+import { appointments } from "@db/schema";
+import { getDb } from "./queries/connection";
 import { parseAutoCheckoutSettings } from "@contracts/constants";
 import { calcCommission } from "./lib/booking";
 import { auditAction } from "./lib/audit";
-import { assertSalonMember } from "./lib/tenant";
+import { assertSalonMember, assertSameSalon } from "./lib/tenant";
 import {
   createFollowUpsFromAppointment,
   deleteFollowUpsForCancelledAppointment,
 } from "./queries/followup";
+
+/** Recusa o horário se o profissional já tem atendimento que se sobrepõe. */
+async function assertSlotFree(
+  tx: Parameters<typeof findProfessionalConflict>[0],
+  p: Parameters<typeof findProfessionalConflict>[1]
+) {
+  const conflict = await findProfessionalConflict(tx, p);
+  if (conflict) {
+    throw new TRPCError({
+      code: "CONFLICT",
+      message: `Este profissional já tem um atendimento das ${conflict.startTime.slice(0, 5)} às ${String(conflict.endTime).slice(0, 5)} nesse dia. Escolha outro horário.`,
+    });
+  }
+}
 
 /**
  * Monta o snapshot dos serviços adicionais do atendimento.
@@ -125,6 +146,11 @@ export const appointmentRouter = createRouter({
     )
     .mutation(async ({ input, ctx }) => {
       await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSameSalon(input.salonId, {
+        clientId: input.clientId,
+        professionalId: input.professionalId,
+        serviceId: input.serviceId,
+      });
       const { salonId, extraServiceIds, ...data } = input;
 
       // Não permite agendar no passado (comparando em horário de Brasília)
@@ -141,15 +167,31 @@ export const appointmentRouter = createRouter({
         });
       }
 
-      const result = await createAppointment({
+      const extraServices = await buildExtraServicesSnapshot(
         salonId,
-        ...data,
-        appointmentDate: data.appointmentDate,
-        extraServices: await buildExtraServicesSnapshot(
+        extraServiceIds ?? []
+      );
+      // Horário ocupado não passa: checagem e gravação sob a mesma trava da
+      // agenda (a mesma do link público), para dois pedidos simultâneos.
+      const result = await getDb().transaction(async tx => {
+        await lockSalonAgenda(tx, salonId);
+        await assertSlotFree(tx, {
           salonId,
-          extraServiceIds ?? []
-        ),
-        status: "scheduled",
+          professionalId: data.professionalId,
+          date: data.appointmentDate,
+          startTime: data.startTime,
+          endTime: data.endTime,
+        });
+        return createAppointment(
+          {
+            salonId,
+            ...data,
+            appointmentDate: data.appointmentDate,
+            extraServices,
+            status: "scheduled",
+          },
+          tx
+        );
       });
       await auditAction(
         "create",
@@ -192,6 +234,12 @@ export const appointmentRouter = createRouter({
     )
     .mutation(async ({ input, ctx }) => {
       await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSameSalon(input.salonId, {
+        appointmentId: input.id,
+        clientId: input.clientId,
+        professionalId: input.professionalId,
+        serviceId: input.serviceId,
+      });
       const { id, salonId, price, appointmentDate, extraServiceIds, ...data } =
         input;
       const updateData: Record<string, unknown> = { ...data };
@@ -205,7 +253,65 @@ export const appointmentRouter = createRouter({
       if (data.status === "checked_in") updateData.checkedInAt = new Date();
       if (data.status === "completed") updateData.completedAt = new Date();
       if (data.status === "cancelled") updateData.cancelledAt = new Date();
-      const result = await updateAppointment(id, salonId, updateData);
+
+      // Mudou horário, dia ou profissional (ex.: arrastar na agenda), ou
+      // reativou um cancelado/falta? Confere se o novo horário está livre.
+      const touchesSlot =
+        appointmentDate !== undefined ||
+        data.startTime !== undefined ||
+        data.endTime !== undefined ||
+        data.professionalId !== undefined ||
+        (data.status !== undefined &&
+          data.status !== "cancelled" &&
+          data.status !== "no_show");
+      let result;
+      if (touchesSlot) {
+        result = await getDb().transaction(async tx => {
+          await lockSalonAgenda(tx, salonId);
+          const current = await lockAppointmentForUpdate(tx, id, salonId);
+          if (!current) return undefined;
+          const status = data.status ?? current.status;
+          const endTime = data.endTime ?? current.endTime;
+          const professionalId = data.professionalId ?? current.professionalId;
+          const inactive = (s: string) => s === "cancelled" || s === "no_show";
+          // Só mudar o status (iniciar, concluir…) não reconfere o horário;
+          // reativar um cancelado/falta, sim.
+          const movedSlot =
+            (appointmentDate !== undefined &&
+              appointmentDate !== current.appointmentDate) ||
+            (data.startTime !== undefined && data.startTime !== current.startTime) ||
+            (data.endTime !== undefined && data.endTime !== current.endTime) ||
+            (data.professionalId !== undefined &&
+              data.professionalId !== current.professionalId) ||
+            (inactive(current.status) && !inactive(status));
+          if (
+            movedSlot &&
+            status !== "cancelled" &&
+            status !== "no_show" &&
+            endTime &&
+            professionalId
+          ) {
+            await assertSlotFree(tx, {
+              salonId,
+              professionalId,
+              date: appointmentDate ?? current.appointmentDate,
+              startTime: data.startTime ?? current.startTime,
+              endTime,
+              ignoreAppointmentId: id,
+            });
+          }
+          const [row] = await tx
+            .update(appointments)
+            .set(updateData)
+            .where(
+              and(eq(appointments.id, id), eq(appointments.salonId, salonId))
+            )
+            .returning();
+          return row;
+        });
+      } else {
+        result = await updateAppointment(id, salonId, updateData);
+      }
       // Ao concluir o atendimento, cria os retornos pendentes configurados
       // nos serviços (ex.: coloração → hidratação em 15 dias). Falha aqui
       // não pode impedir a conclusão do atendimento.
@@ -241,6 +347,12 @@ export const appointmentRouter = createRouter({
       await assertSalonMember(ctx.user.id, input.salonId);
       const { id, salonId } = input;
 
+      const notInProgress = () =>
+        new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Só é possível concluir um atendimento em andamento.",
+        });
+
       const appt = await getAppointmentById(id, salonId);
       if (!appt) {
         throw new TRPCError({
@@ -248,12 +360,7 @@ export const appointmentRouter = createRouter({
           message: "Agendamento não encontrado.",
         });
       }
-      if (appt.status !== "in_progress") {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Só é possível concluir um atendimento em andamento.",
-        });
-      }
+      if (appt.status !== "in_progress") throw notInProgress();
 
       const [salon, service, professional] = await Promise.all([
         getSalonById(salonId),
@@ -293,17 +400,38 @@ export const appointmentRouter = createRouter({
         .filter(Boolean)
         .join(" + ");
 
-      const record = await createFinancialRecord({
-        salonId,
-        appointmentId: appt.id,
-        clientId: appt.clientId,
-        professionalId: appt.professionalId,
-        type: "service",
-        description,
-        amount: amount.toFixed(2),
-        commissionAmount: commissionAmount.toFixed(2),
-        paymentMethod: defaultPaymentMethod,
-        recordDate: appt.appointmentDate,
+      // Lançamento + conclusão numa transação só, com a linha do agendamento
+      // travada: dois toques simultâneos não geram dois lançamentos.
+      const { record, result } = await getDb().transaction(async tx => {
+        const locked = await lockAppointmentForUpdate(tx, id, salonId);
+        if (!locked || locked.status !== "in_progress") throw notInProgress();
+        if (await hasServiceRecordForAppointment(tx, id)) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Este atendimento já foi lançado no financeiro.",
+          });
+        }
+        const record = await createFinancialRecord(
+          {
+            salonId,
+            appointmentId: appt.id,
+            clientId: appt.clientId,
+            professionalId: appt.professionalId,
+            type: "service",
+            description,
+            amount: amount.toFixed(2),
+            commissionAmount: commissionAmount.toFixed(2),
+            paymentMethod: defaultPaymentMethod,
+            recordDate: appt.appointmentDate,
+          },
+          tx
+        );
+        const [result] = await tx
+          .update(appointments)
+          .set({ status: "completed", completedAt: new Date() })
+          .where(and(eq(appointments.id, id), eq(appointments.salonId, salonId)))
+          .returning();
+        return { record, result };
       });
       await auditAction(
         "create",
@@ -315,10 +443,6 @@ export const appointmentRouter = createRouter({
         { source: "auto-checkout", appointmentId: appt.id }
       );
 
-      const result = await updateAppointment(id, salonId, {
-        status: "completed",
-        completedAt: new Date(),
-      });
       // Retornos pós-atendimento (mesma regra do update manual) — falha
       // aqui não pode impedir a conclusão
       try {

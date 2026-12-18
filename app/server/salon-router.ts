@@ -9,12 +9,14 @@ import {
   parseAutoCheckoutSettings,
 } from "@contracts/constants";
 import { defaultThemeForSegment } from "@contracts/segment-palettes";
+import { and, eq } from "drizzle-orm";
+import { salons, salonUsers } from "@db/schema";
+import { getDb } from "./queries/connection";
 import {
-  createSalon,
   getSalonsByUser,
   getSalonById,
   getSalonBySlug,
-  addUserToSalon,
+  attachUserToSalon,
   updateSalon,
 } from "./queries/salon";
 import { assertSalonOwner } from "./lib/tenant";
@@ -41,15 +43,39 @@ export const salonRouter = createRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const { segment, ...rest } = input;
-      const salon = await createSalon({
-        ...rest,
-        segment,
-        plan: "free",
+      const db = getDb();
+      const alreadyMember = await db.query.salonUsers.findFirst({
+        where: and(
+          eq(salonUsers.userId, ctx.user.id),
+          eq(salonUsers.isActive, true)
+        ),
       });
-      if (salon) {
-        await addUserToSalon(salon.id, ctx.user.id, "owner");
+      if (alreadyMember) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Sua conta já faz parte de um estabelecimento.",
+        });
       }
-      return salon;
+      // Salão e vínculo de dono na mesma transação: sem salão órfão
+      return db.transaction(async tx => {
+        const [created] = await tx
+          .insert(salons)
+          .values({ ...rest, segment, plan: "free" })
+          .returning();
+        const attached = await attachUserToSalon(
+          tx,
+          created.id,
+          ctx.user.id,
+          "owner"
+        );
+        if (!attached) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Sua conta já faz parte de um estabelecimento.",
+          });
+        }
+        return created;
+      });
     }),
 
   list: authedQuery.query(async ({ ctx }) => {

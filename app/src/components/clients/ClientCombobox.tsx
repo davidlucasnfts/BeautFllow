@@ -34,6 +34,7 @@ export function ClientCombobox({
   onCreate,
   placeholder = "Selecione",
   disabled,
+  id,
 }: {
   clients: ClientOption[] | undefined;
   value: string;
@@ -41,6 +42,8 @@ export function ClientCombobox({
   onCreate?: (name: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  /** liga o botão ao <Label htmlFor> (leitor de tela) */
+  id?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -50,6 +53,7 @@ export function ClientCombobox({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           variant="outline"
           role="combobox"
           aria-expanded={open}

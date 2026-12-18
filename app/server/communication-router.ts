@@ -7,20 +7,20 @@ import {
   deleteCommunication,
 } from "./queries/salon";
 import { auditAction } from "./lib/audit";
-import { assertSalonMember } from "./lib/tenant";
+import { assertSalonRole, assertSameSalon } from "./lib/tenant";
 
 export const communicationRouter = createRouter({
   listByClient: authedQuery
     .input(z.object({ clientId: z.number(), salonId: z.number() }))
     .query(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "communications");
       return getCommunicationsByClient(input.clientId, input.salonId);
     }),
 
   listBySalon: authedQuery
     .input(z.object({ salonId: z.number(), limit: z.number().default(50) }))
     .query(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "communications");
       return getCommunicationsBySalon(input.salonId, input.limit);
     }),
 
@@ -52,7 +52,11 @@ export const communicationRouter = createRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "communications");
+      await assertSameSalon(input.salonId, {
+        clientId: input.clientId,
+        appointmentId: input.appointmentId,
+      });
       const result = await createCommunication({
         ...input,
         sentAt: input.status === "sent" ? new Date() : undefined,
@@ -72,7 +76,7 @@ export const communicationRouter = createRouter({
   delete: authedQuery
     .input(z.object({ id: z.number(), salonId: z.number() }))
     .mutation(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "communications");
       await deleteCommunication(input.id, input.salonId);
       await auditAction(
         "delete",

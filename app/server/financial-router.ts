@@ -7,9 +7,14 @@ import {
   getFinancialSummaryBySalon,
   updateFinancialRecord,
   deleteFinancialRecord,
+  getProfessionalById,
+  lockAppointmentForUpdate,
+  hasServiceRecordForAppointment,
 } from "./queries/salon";
+import { getDb } from "./queries/connection";
+import { calcCommission } from "./lib/booking";
 import { auditAction } from "./lib/audit";
-import { assertSalonAdmin } from "./lib/tenant";
+import { assertSalonAdmin, assertSameSalon } from "./lib/tenant";
 
 export const financialRouter = createRouter({
   list: authedQuery
@@ -75,14 +80,48 @@ export const financialRouter = createRouter({
           message: "Selecione o cliente do registro.",
         });
       }
+      await assertSameSalon(input.salonId, {
+        appointmentId: input.appointmentId,
+        clientId: input.clientId,
+        professionalId: input.professionalId,
+      });
       const { salonId, amount, commissionAmount, recordDate, ...data } = input;
-      const result = await createFinancialRecord({
+
+      // Comissão: se não veio (ex.: "Concluir com ajustes"), calcula pela
+      // taxa do profissional — antes ficava 0 e o ganho líquido saía inflado.
+      let commission = commissionAmount ? String(commissionAmount) : null;
+      if (commission === null && data.type === "service" && data.professionalId) {
+        const pro = await getProfessionalById(data.professionalId, salonId);
+        commission = calcCommission(
+          Number(amount),
+          Number(pro?.commissionRate ?? 0)
+        ).toFixed(2);
+      }
+
+      const values = {
         salonId,
         ...data,
         amount: String(amount),
-        commissionAmount: commissionAmount ? String(commissionAmount) : "0.00",
+        commissionAmount: commission ?? "0.00",
         recordDate: recordDate,
-      });
+      };
+
+      // Lançamento de serviço ligado a um atendimento: um só por atendimento
+      // (trava a linha do agendamento — mesma trava da conclusão em 1 toque).
+      const appointmentId = data.appointmentId;
+      const result =
+        appointmentId && data.type === "service"
+          ? await getDb().transaction(async tx => {
+              await lockAppointmentForUpdate(tx, appointmentId, salonId);
+              if (await hasServiceRecordForAppointment(tx, appointmentId)) {
+                throw new TRPCError({
+                  code: "CONFLICT",
+                  message: "Este atendimento já foi lançado no financeiro.",
+                });
+              }
+              return createFinancialRecord(values, tx);
+            })
+          : await createFinancialRecord(values);
       await auditAction(
         "create",
         "financial_record",
@@ -113,6 +152,9 @@ export const financialRouter = createRouter({
     )
     .mutation(async ({ input, ctx }) => {
       await assertSalonAdmin(ctx.user.id, input.salonId);
+      await assertSameSalon(input.salonId, {
+        professionalId: input.professionalId,
+      });
       const { id, salonId, amount, commissionAmount, ...data } = input;
       const result = await updateFinancialRecord(id, salonId, {
         ...data,

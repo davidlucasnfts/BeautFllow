@@ -7,6 +7,7 @@
 
 > **Atualizado em:** 13/11/2026 (fechamento automático + ações em massa + padronização de botões entregues — ver item 2 de "Onde paramos". Commits do dia: `17425e5` → `f68ff6b`, todos em produção)
 > **Atualização 24/11/2026 — reforço de segurança (commit local, sem push):** (1) limite de tentativas de login agora conta por IP e não pode mais ser contornado trocando um cabeçalho; (2) aceite de convite de equipe e busca de cliente por telefone no link público ganharam limite próprio (20/min por IP); (3) link público passou a mostrar só o primeiro nome do cliente encontrado; (4) agendamento público não marca mais consentimento LGPD em cliente que já existia (só em cliente novo). Pendente: contadores de limite ficam na memória do servidor (na Vercel cada instância conta separado) — resolver exige Upstash Redis ou similar; decisão do David. Detalhes: cofre `Decisões/2026-11-23-achados-de-seguranca`. Falta homologar o login em produção após o deploy.
+> **Atualização 18/12/2026 — Etapas 0 a 4 do plano de lançamento concluídas (tudo em commit local, sem push):** marca nova aplicada (07/12); 9 achados de segurança corrigidos (teste 42/42); auditoria do banco + migration `017-data-api-deny-all.sql` aplicada só no banco de teste `studioflow-teste`; fluxos ponta a ponta 32/32, com 5 bugs reais corrigidos (concluir 2x gerava 2 lançamentos, comissão zerada no checkout manual, estornos fora do ganho líquido, agenda da equipe aceitava horário ocupado, link público recusava o horário logo após um atendimento); acessibilidade e contraste AA em todos os 9 temas (Lilás Luxo escurecido para `#6D28D9`); navegação de dias na visão Dia do desktop corrigida. Homologação local aprovada pelo David em 18/12 (cores e notificação no celular). Roteiro: `docs/testes/homologacao-2026-12-18.md`. **Próximo: Etapa 5 em chat novo** — push/deploy, backup do Supabase e aplicar a 017 em produção (com aprovação), desligar a Data API no painel, testar em produção. Pendentes: Redis para limites (TC-SEC-06), plano pago do Supabase, preços/gateway, domínio.
 > **Sessão atual encerrada.** Próxima sessão: abrir um **chat novo** e dizer "continua do SESSION-CONTEXT.md" — a memória do projeto está neste arquivo + `MEMORY.md` + `AGENTS.md` + `ROADMAP.md` + `MestreStudioFlow.md`, não no histórico do chat.
 
 ---
@@ -134,7 +135,7 @@
 
 **TUDO PUSHADO para produção em 15/10** (~31 commits). Lotes:
 - **Marca (13-14/10):** logo original da IA do David é a fonte de tudo (pipeline `process-brand-logo.mjs` → `public/brand/` + ícones PWA); lockup em sidebar (desktop+mobile, drawer mobile corrigido pra sempre mostrar logo+cartão), landing, login, proposta, rodapés; SVGs recriados descartados
-- **Financeiro completo (15/10, proposta aprovada `docs/mockups/proposta-melhorias-financeiro.html`):** tipo Despesa (migration 015 aplicada no banco), ganho líquido real (receita − comissões − despesas) + card Despesas, edição de profissional/comissão, mês/formas em pt-BR, seletor de mês padronizado, filtro por profissional (chips) nas Comissões
+- **Financeiro completo (15/10, proposta aprovada `docs/mockups/_implementados/proposta-melhorias-financeiro.html`):** tipo Despesa (migration 015 aplicada no banco), ganho líquido real (receita − comissões − despesas) + card Despesas, edição de profissional/comissão, mês/formas em pt-BR, seletor de mês padronizado, filtro por profissional (chips) nas Comissões
 - **Polimentos (15/10):** card de profissional com avatar de iniciais + comissão oculta quando zero; cor do profissional automática (paleta rotativa, campo removido — mesmo padrão da cor do serviço); Produtos com resumo 3 colunas no mobile, filtro "Só estoque baixo", badge "Ativo" redundante removido
 - **Infra (15/10):** script `app/scripts/apply-migration.mjs` — Kimi aplica migrations sozinho via DATABASE_URL do `.env` (regra salva no AGENTS.md, não precisa mais de ação manual do David)
 - **Regra de processo (15/10):** AGENTS.md ampliado — qualquer melhoria em tela existente exige proposta em `docs/mockups/` + autorização explícita antes de alterar código
@@ -148,7 +149,7 @@
    - **Concluir em 1 toque:** gera o lançamento financeiro (valor da tabela + comissão calculada do profissional) sem abrir o checkout; "Concluir com adicionais" abre o checkout completo. Corrigiu o gap da comissão zerada. Configuração em Configurações → Fechamento de atendimentos (ligada por padrão, pagamento padrão Pix).
    - **Ações em massa nas visões Dia e Semana:** barra Iniciar todos / Concluir todos (total estimado na confirmação) / Cancelar todos, respeitando os filtros ativos. Só aparece quando há itens no status correspondente.
    - **Padronização visual:** ordem única (Iniciar → Concluir → Concluir com adicionais → Editar → Cancelar), grid 2 colunas nos botões da fila mobile, barra em massa responsiva (mobile empilhado / desktop em linha).
-   - Detalhes: `docs/mockups/proposta-fechamento-automatico.html`. **Falta: validação manual em produção (fechar um atendimento real e conferir o financeiro).**
+   - Detalhes: `docs/mockups/_implementados/proposta-fechamento-automatico.html`. **Falta: validação manual em produção (fechar um atendimento real e conferir o financeiro).**
 3. **Análise de negócio concluída (02/11, ampliada 09/11)** — ROADMAP estratégico com concorrência e funil. Meta atual: **Fase 4 — Pronto para vender**.
 4. **Push em produção feito em 07/11** (commit `285c9ab`) + **09/11** (`0aa18a5`, audit fix): notificação → dia destacado, botões por status, grade dinâmica, cards na cor do tema, fix do service worker. Falta: smoke test.
 5. **Próxima decisão do David:** definir planos e preços (Free / Essencial / Pro) e escolher gateway de pagamento (Stripe ou Mercado Pago). Sem isso, não dá para implementar cobrança. (Sugestão de preços e comparativo já estão no ROADMAP.)
@@ -159,14 +160,11 @@
 
 ---
 
-## Logo — briefing aprovado (pra não depender do chat)
-- **StudioFlow** — SaaS de gestão p/ salões de beleza, clínicas de estética e barbearias
-- Conceito: **beleza + fluxo** — curvas suaves/graciosas (fio de cabelo abstrato, onda, pincelada) + continuidade (a curva conecta ou leva ao nome)
-- Tom: elegante, acolhedor, premium-acessível; feminino-leaning mas sóbrio
-- Estilo: beleza com polimento tech — referências **Aesop, Glossier, Cal.com**; flat vector, liso em 16px (favicon) e elegante em sidebar escura
-- **Paleta neutra e atemporal**: grafite/carvão `#0F172A` base + UM acento suave (rose gold, índigo suave ou sálvia). Não fazer roxo forte a identidade
-- **PROIBIDO:** tesoura, pente, espelho, rosto (clichês)
-- Entregável esperado da IA: símbolo + wordmark "StudioFlow" (sans humanista; "Studio" sólido, "Flow" com acento)
+## Marca atual (07/12/2026 — aplicada no código, falta homologar)
+- Símbolo: S creme `#f8f5f0` em quadrado arredondado âmbar `#eeb014`; nome em Cormorant Garamond, "Studio" preto `#151515` e "Flow" âmbar
+- Fontes em `docs/brand/` (`simbolo.png` + fonte); `app/scripts/generate-brand.mjs` gera logo e ícones. Versão para fundo escuro: `docs/brand/logo-escuro.png`
+- A cor da marca vale para logo, ícones e barra do navegador; cores das telas e temas não mudaram
+- Falta versão em vetor (SVG)
 
 ---
 
@@ -188,7 +186,7 @@
 - [ ] **WhatsApp/Instagram na página pública:** separar do telefone do salão
 
 **Prioridade 4 — polimento:**
-- [ ] **Gerar logos na IA** (Ideogram/Looka) com o briefing e enviar prints das favoritas pro Kimi
+- [ ] **Homologar a marca nova** no computador (menu lateral com login, ícones) antes do push
 - [ ] **Testar instalação do PWA** em celular real (só funciona em produção/HTTPS)
 - [ ] **Renomear repositório GitHub** `BeautFllow` → `studioflow` (opcional)
 - [ ] **Apagar usuário de teste** `teste.kimi.2026@gmail.com` no Supabase (opcional)

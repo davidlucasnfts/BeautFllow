@@ -6,6 +6,7 @@ import {
   deletePushSubscription,
 } from "./queries/push";
 import { assertSalonMember } from "./lib/tenant";
+import { isAllowedPushEndpoint } from "./lib/push-endpoint";
 
 export const pushRouter = createRouter({
   publicKey: authedQuery.query(() => {
@@ -22,9 +23,12 @@ export const pushRouter = createRouter({
     .input(
       z.object({
         salonId: z.number(),
-        endpoint: z.string().url(),
-        p256dh: z.string().min(1),
-        auth: z.string().min(1),
+        endpoint: z
+          .string()
+          .max(1000)
+          .refine(isAllowedPushEndpoint, "Endereço de notificação inválido."),
+        p256dh: z.string().min(1).max(200),
+        auth: z.string().min(1).max(100),
       })
     )
     .mutation(async ({ input, ctx }) => {

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { inkOn } from "@contracts/segment-palettes";
 import { CalendarCheck } from "lucide-react";
 
 export type BookResult = {
@@ -29,7 +30,7 @@ export default function PublicBookingResult({
         >
           <CalendarCheck
             className="h-7 w-7"
-            style={{ color: primaryColor }}
+            style={{ color: inkOn(primaryColor) }}
           />
         </div>
         <h1 className="text-xl font-bold text-slate-800">

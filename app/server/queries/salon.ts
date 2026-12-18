@@ -1,6 +1,7 @@
 import { eq, and, desc, sql } from "drizzle-orm";
 import { getDb } from "./connection";
 import { parseClientStatusSettings } from "@contracts/constants";
+import { intervalsOverlap } from "../lib/booking";
 import {
   salons,
   salonUsers,
@@ -48,18 +49,41 @@ export async function getSalonsByUser(userId: number) {
     .where(and(eq(salonUsers.userId, userId), eq(salonUsers.isActive, true)));
 }
 
-export async function addUserToSalon(
+type SalonRole = "owner" | "admin" | "professional" | "receptionist";
+export type DbOrTx = Pick<
+  ReturnType<typeof getDb>,
+  "insert" | "update" | "query" | "select"
+>;
+
+/**
+ * Vincula o usuário a um salão. Cada conta tem UM vínculo (índice único em
+ * user_id). Regras de segurança:
+ * - vínculo ATIVO em qualquer salão → recusa (não promove papel, não troca
+ *   de salão: impedia que funcionário virasse dono via salon.create);
+ * - vínculo INATIVO (ex-funcionário removido) → reaproveita a linha,
+ *   apontando para o NOVO salão e papel (nunca reativa o salão antigo).
+ * Retorna false quando recusado.
+ */
+export async function attachUserToSalon(
+  db: DbOrTx,
   salonId: number,
   userId: number,
-  role: "owner" | "admin" | "professional" | "receptionist" = "professional"
-) {
-  return getDb()
-    .insert(salonUsers)
-    .values({ salonId, userId, role })
-    .onConflictDoUpdate({
-      target: salonUsers.userId,
-      set: { role, isActive: true },
-    });
+  role: SalonRole
+): Promise<boolean> {
+  const existing = await db.query.salonUsers.findFirst({
+    where: eq(salonUsers.userId, userId),
+  });
+  if (!existing) {
+    await db.insert(salonUsers).values({ salonId, userId, role });
+    return true;
+  }
+  if (existing.isActive) return false;
+  const updated = await db
+    .update(salonUsers)
+    .set({ salonId, role, isActive: true })
+    .where(and(eq(salonUsers.id, existing.id), eq(salonUsers.isActive, false)))
+    .returning({ id: salonUsers.id });
+  return updated.length > 0;
 }
 
 export async function updateSalon(id: number, data: Partial<InsertSalon>) {
@@ -70,8 +94,7 @@ export async function updateSalon(id: number, data: Partial<InsertSalon>) {
 // ==========================================
 // Clients
 // ==========================================
-export async function createClient(data: InsertClient) {
-  const db = getDb();
+export async function createClient(data: InsertClient, db: DbOrTx = getDb()) {
   const [{ id }] = await db.insert(clients).values(data).returning();
   return db.query.clients.findFirst({ where: eq(clients.id, id) });
 }
@@ -245,8 +268,10 @@ export async function reactivateProfessional(id: number, salonId: number) {
 // ==========================================
 // Appointments
 // ==========================================
-export async function createAppointment(data: InsertAppointment) {
-  const db = getDb();
+export async function createAppointment(
+  data: InsertAppointment,
+  db: DbOrTx = getDb()
+) {
   const [{ id }] = await db.insert(appointments).values(data).returning();
   return db.query.appointments.findFirst({ where: eq(appointments.id, id) });
 }
@@ -254,7 +279,8 @@ export async function createAppointment(data: InsertAppointment) {
 export async function getAppointmentsBySalon(
   salonId: number,
   fromDate?: string,
-  toDate?: string
+  toDate?: string,
+  db: DbOrTx = getDb()
 ) {
   const conditions = [eq(appointments.salonId, salonId)];
   if (fromDate)
@@ -262,11 +288,54 @@ export async function getAppointmentsBySalon(
   if (toDate)
     conditions.push(sql`${appointments.appointmentDate} <= ${toDate}`);
 
-  return getDb()
+  return db
     .select()
     .from(appointments)
     .where(and(...conditions))
     .orderBy(appointments.appointmentDate, appointments.startTime);
+}
+
+/**
+ * Namespace da trava da agenda (pg_advisory_xact_lock). Compartilhado entre a
+ * agenda interna e o link público: os dois se enxergam e duas marcações
+ * simultâneas não pegam o mesmo horário.
+ */
+export const AGENDA_LOCK_NS = 7101;
+
+type TxWithExecute = DbOrTx & Pick<ReturnType<typeof getDb>, "execute">;
+
+/** Trava a agenda do salão até o fim da transação. */
+export async function lockSalonAgenda(tx: TxWithExecute, salonId: number) {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(${AGENDA_LOCK_NS}, ${salonId})`
+  );
+}
+
+/**
+ * Agendamento do mesmo profissional que se sobrepõe ao intervalo pedido
+ * (cancelado/faltou não ocupam; encostar no fim do outro não é conflito).
+ */
+export async function findProfessionalConflict(
+  db: DbOrTx,
+  p: {
+    salonId: number;
+    professionalId: number;
+    date: string;
+    startTime: string;
+    endTime: string;
+    ignoreAppointmentId?: number;
+  }
+) {
+  const day = await getAppointmentsBySalon(p.salonId, p.date, p.date, db);
+  return day.find(
+    a =>
+      a.id !== p.ignoreAppointmentId &&
+      a.professionalId === p.professionalId &&
+      !!a.endTime &&
+      a.status !== "cancelled" &&
+      a.status !== "no_show" &&
+      intervalsOverlap(a.startTime, a.endTime, p.startTime, p.endTime)
+  );
 }
 
 export async function getAppointmentsByProfessional(
@@ -332,15 +401,51 @@ export async function updateAppointment(
   return getAppointmentById(id, salonId);
 }
 
+/**
+ * Lê o agendamento travando a linha até o fim da transação (SELECT … FOR
+ * UPDATE). Serializa conclusões simultâneas do mesmo atendimento — sem isso,
+ * dois toques em "Concluir" geravam dois lançamentos no financeiro.
+ */
+export async function lockAppointmentForUpdate(
+  tx: DbOrTx,
+  id: number,
+  salonId: number
+) {
+  const [row] = await tx
+    .select()
+    .from(appointments)
+    .where(and(eq(appointments.id, id), eq(appointments.salonId, salonId)))
+    .for("update");
+  return row;
+}
+
+/** O atendimento já tem lançamento de serviço no financeiro? */
+export async function hasServiceRecordForAppointment(
+  tx: DbOrTx,
+  appointmentId: number
+) {
+  const rows = await tx
+    .select({ id: financialRecords.id })
+    .from(financialRecords)
+    .where(
+      and(
+        eq(financialRecords.appointmentId, appointmentId),
+        eq(financialRecords.type, "service")
+      )
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
 // ==========================================
 // Financial Records
 // ==========================================
-export async function createFinancialRecord(data: InsertFinancialRecord) {
-  const db = getDb();
-  const [{ id }] = await db.insert(financialRecords).values(data).returning();
-  return db.query.financialRecords.findFirst({
-    where: eq(financialRecords.id, id),
-  });
+export async function createFinancialRecord(
+  data: InsertFinancialRecord,
+  db: DbOrTx = getDb()
+) {
+  const [row] = await db.insert(financialRecords).values(data).returning();
+  return row;
 }
 
 export async function getFinancialRecordsBySalon(
@@ -387,13 +492,15 @@ export async function getFinancialSummaryBySalon(
   const totalRevenue = Number(row?.totalRevenue ?? 0);
   const totalCommission = Number(row?.totalCommission ?? 0);
   const totalExpenses = Number(row?.totalExpenses ?? 0);
+  const totalRefunds = Number(row?.totalRefunds ?? 0);
   return {
     totalRevenue,
-    totalRefunds: Number(row?.totalRefunds ?? 0),
+    totalRefunds,
     totalExpenses,
     totalCommission,
-    // ganho líquido de verdade: o que entrou menos comissões e despesas
-    netIncome: totalRevenue - totalCommission - totalExpenses,
+    // ganho líquido de verdade: o que entrou menos reembolsos, comissões e
+    // despesas (antes o reembolso não descontava)
+    netIncome: totalRevenue - totalRefunds - totalCommission - totalExpenses,
     count: Number(row?.count ?? 0),
   };
 }
@@ -409,8 +516,12 @@ export async function updateFinancialRecord(
     .where(
       and(eq(financialRecords.id, id), eq(financialRecords.salonId, salonId))
     );
+  // Retorno também filtrado por salão: antes devolvia registro de outro tenant
   return getDb().query.financialRecords.findFirst({
-    where: eq(financialRecords.id, id),
+    where: and(
+      eq(financialRecords.id, id),
+      eq(financialRecords.salonId, salonId)
+    ),
   });
 }
 
@@ -911,8 +1022,12 @@ export async function getPublicProfessionals(salonId: number) {
     .orderBy(professionals.name);
 }
 
-export async function getClientByPhone(salonId: number, phone: string) {
-  return getDb().query.clients.findFirst({
+export async function getClientByPhone(
+  salonId: number,
+  phone: string,
+  db: DbOrTx = getDb()
+) {
+  return db.query.clients.findFirst({
     where: and(
       eq(clients.salonId, salonId),
       eq(clients.phone, phone),

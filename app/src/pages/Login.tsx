@@ -79,7 +79,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 gap-8">
+    <div className="brand-page min-h-screen flex flex-col items-center justify-center px-4 gap-8">
       <img src="/brand/logo.png" alt="StudioFlow" className="h-12 w-auto" />
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
@@ -156,7 +156,11 @@ export default function Login() {
                   </div>
                 )}
 
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                {error && (
+                  <p role="alert" className="text-sm text-red-700">
+                    {error}
+                  </p>
+                )}
 
                 <Button
                   type="submit"

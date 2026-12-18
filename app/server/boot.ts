@@ -11,6 +11,7 @@ import { createContext } from "./context";
 import { env } from "./lib/env";
 import { getDb } from "./queries/connection";
 import { getTheme } from "@contracts/segment-palettes";
+import { isAbusiveBatch } from "./lib/batch-guard";
 
 // Sentry — error tracking (só em produção)
 if (env.isProduction && process.env.SENTRY_DSN) {
@@ -52,7 +53,9 @@ app.use(
   })
 );
 
-app.use(bodyLimit({ maxSize: 50 * 1024 * 1024 }));
+// O app não tem upload de arquivo: 2 MB sobra para qualquer formulário e
+// impede requisições gigantes (antes 50 MB levavam milhares de tentativas)
+app.use(bodyLimit({ maxSize: 2 * 1024 * 1024 }));
 
 // IP do cliente: na Vercel o x-forwarded-for é definido pela plataforma
 // (primeiro valor = cliente). Usa só o primeiro item da lista.
@@ -71,41 +74,65 @@ const ipLimiter = rateLimiter({
 
 // Resposta em formato de erro tRPC (batch) para o cliente exibir a mensagem
 // amigável em vez de "Unexpected token... is not valid JSON"
-const tooManyRequests = (c: {
-  json: (body: unknown, status?: number) => Response;
-}) =>
-  c.json(
-    [
-      {
-        error: {
-          json: {
-            message: "Muitas tentativas. Aguarde 1 minuto e tente novamente.",
-            code: -32000,
-            data: { code: "TOO_MANY_REQUESTS", httpStatus: 429 },
-          },
-        },
-        ok: false,
-      },
-    ],
+// (rotas sensíveis chegam sem lote — httpLink — e esperam objeto único)
+const trpcError = (
+  c: {
+    json: (body: unknown, status?: number) => Response;
+    req: { query: (k: string) => string | undefined };
+  },
+  message: string,
+  code: "TOO_MANY_REQUESTS" | "BAD_REQUEST",
+  httpStatus: 429 | 400
+) => {
+  const item = {
+    error: {
+      json: { message, code: -32000, data: { code, httpStatus } },
+    },
+  };
+  return c.json(c.req.query("batch") ? [item] : item, httpStatus);
+};
+
+const tooManyRequests = (c: Parameters<typeof trpcError>[0]) =>
+  trpcError(
+    c,
+    "Muitas tentativas. Aguarde 1 minuto e tente novamente.",
+    "TOO_MANY_REQUESTS",
     429
   );
 
 // Cada rota sensível tem o PRÓPRIO contador (20/min por IP), para que
 // tentativas de login não esgotem o limite do agendamento público e vice-versa.
-const strictLimiter = () =>
+const strictLimiter = (limit = 20) =>
   rateLimiter({
     windowMs: 60 * 1000,
-    limit: 20,
+    limit,
     standardHeaders: "draft-6",
     handler: tooManyRequests,
     // Chave = IP. Nunca o header Authorization (controlado por quem ataca).
     keyGenerator: clientIp,
   });
 
+// Rota sensível só vai SOZINHA: sem isso, um único POST em lote
+// (/api/trpc/localAuth.login,localAuth.login,...) levava centenas de
+// tentativas e o limite por IP contava como 1.
+app.use("/api/trpc/*", async (c, next) => {
+  if (isAbusiveBatch(new URL(c.req.url).pathname)) {
+    return trpcError(
+      c,
+      "Requisição inválida. Envie uma tentativa por vez.",
+      "BAD_REQUEST",
+      400
+    );
+  }
+  await next();
+});
+
 app.use("/api/trpc/*", ipLimiter);
 app.use("/api/trpc/localAuth.*", strictLimiter());
 app.use("/api/trpc/invite.acceptInvite", strictLimiter());
 app.use("/api/trpc/public.findClientByPhone", strictLimiter());
+// Agendamento público: cada reserva cria agendamento/cliente e dispara push
+app.use("/api/trpc/public.book", strictLimiter(5));
 
 // Health check
 app.get("/health", async c => {
@@ -186,7 +213,7 @@ app.get("/api/pwa-manifest", c => {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    theme_color: theme ? theme.palette.primary : "#2563eb",
+    theme_color: theme ? theme.palette.primary : "#eeb014",
     background_color: "#141210",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

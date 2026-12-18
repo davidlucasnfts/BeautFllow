@@ -46,14 +46,21 @@ export function generateSlots(
 /** Status que não ocupam agenda (cancelado/faltou podem reagendar) */
 export const IGNORED_STATUSES = ["cancelled", "no_show"] as const;
 
-/** Intervalos [startA,endA) e [startB,endB) se tocam? (extremo não conta) */
+/** "12:00:00" (como o banco devolve) e "12:00" viram "12:00" */
+const hhmm = (t: string) => t.slice(0, 5);
+
+/**
+ * Intervalos [startA,endA) e [startB,endB) se tocam? (extremo não conta)
+ * Normaliza para HH:MM: comparar "12:00:00" com "12:00" como texto dava
+ * conflito falso no horário logo depois de cada atendimento.
+ */
 export function intervalsOverlap(
   startA: string,
   endA: string,
   startB: string,
   endB: string
 ): boolean {
-  return startA < endB && endA > startB;
+  return hhmm(startA) < hhmm(endB) && hhmm(endA) > hhmm(startB);
 }
 
 export type BusyAppointment = {

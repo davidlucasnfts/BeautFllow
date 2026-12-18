@@ -37,8 +37,9 @@ export default function BookingDateTimeFields({
     <>
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label className="font-semibold text-slate-700">Data *</Label>
+          <Label htmlFor="pb-date" className="font-semibold text-slate-700">Data *</Label>
           <DatePicker
+            id="pb-date"
             value={date}
             onChange={onDateChange}
             placeholder="Escolha a data"
@@ -48,13 +49,13 @@ export default function BookingDateTimeFields({
           />
         </div>
         <div className="grid gap-2">
-          <Label className="font-semibold text-slate-700">Horário *</Label>
+          <Label htmlFor="pb-time" className="font-semibold text-slate-700">Horário *</Label>
           <Select
             value={effectiveStartTime}
             onValueChange={onStartTimeChange}
             disabled={!hasService || !date}
           >
-            <SelectTrigger>
+            <SelectTrigger id="pb-time">
               <SelectValue
                 className="truncate"
                 placeholder={

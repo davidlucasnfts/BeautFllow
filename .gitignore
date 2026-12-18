@@ -4,3 +4,6 @@ graphify-out/
 
 # Configuração local do Claude Code (tem caminhos do computador do David)
 .claude/
+
+# Navegador de teste do Claude (Playwright)
+.playwright-mcp/

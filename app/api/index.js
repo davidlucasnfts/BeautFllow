@@ -22133,7 +22133,7 @@ var require_main = __commonJS({
     var fs3 = __require("fs");
     var path2 = __require("path");
     var os4 = __require("os");
-    var crypto7 = __require("crypto");
+    var crypto8 = __require("crypto");
     var TIPS = [
       "\u25C8 encrypted .env [www.dotenvx.com]",
       "\u25C8 secrets for agents [www.dotenvx.com]",
@@ -22377,7 +22377,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto7.createDecipheriv("aes-256-gcm", key, nonce);
+        const aesgcm = crypto8.createDecipheriv("aes-256-gcm", key, nonce);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error66) {
@@ -23336,11 +23336,11 @@ var require_dist2 = __commonJS({
       } while (index2 < len);
       return obj;
     }
-    function stringifyCookie(cookie3, options) {
+    function stringifyCookie(cookie2, options) {
       const enc = options?.encode || encodeURIComponent;
       const cookieStrings = [];
-      for (const name of Object.keys(cookie3)) {
-        const val = cookie3[name];
+      for (const name of Object.keys(cookie2)) {
+        const val = cookie2[name];
         if (val === void 0)
           continue;
         if (!cookieNameRegExp.test(name)) {
@@ -23355,52 +23355,52 @@ var require_dist2 = __commonJS({
       return cookieStrings.join("; ");
     }
     function stringifySetCookie(_name, _val, _opts) {
-      const cookie3 = typeof _name === "object" ? _name : { ..._opts, name: _name, value: String(_val) };
+      const cookie2 = typeof _name === "object" ? _name : { ..._opts, name: _name, value: String(_val) };
       const options = typeof _val === "object" ? _val : _opts;
       const enc = options?.encode || encodeURIComponent;
-      if (!cookieNameRegExp.test(cookie3.name)) {
-        throw new TypeError(`argument name is invalid: ${cookie3.name}`);
+      if (!cookieNameRegExp.test(cookie2.name)) {
+        throw new TypeError(`argument name is invalid: ${cookie2.name}`);
       }
-      const value = cookie3.value ? enc(cookie3.value) : "";
+      const value = cookie2.value ? enc(cookie2.value) : "";
       if (!cookieValueRegExp.test(value)) {
-        throw new TypeError(`argument val is invalid: ${cookie3.value}`);
+        throw new TypeError(`argument val is invalid: ${cookie2.value}`);
       }
-      let str = cookie3.name + "=" + value;
-      if (cookie3.maxAge !== void 0) {
-        if (!Number.isInteger(cookie3.maxAge)) {
-          throw new TypeError(`option maxAge is invalid: ${cookie3.maxAge}`);
+      let str = cookie2.name + "=" + value;
+      if (cookie2.maxAge !== void 0) {
+        if (!Number.isInteger(cookie2.maxAge)) {
+          throw new TypeError(`option maxAge is invalid: ${cookie2.maxAge}`);
         }
-        str += "; Max-Age=" + cookie3.maxAge;
+        str += "; Max-Age=" + cookie2.maxAge;
       }
-      if (cookie3.domain) {
-        if (!domainValueRegExp.test(cookie3.domain)) {
-          throw new TypeError(`option domain is invalid: ${cookie3.domain}`);
+      if (cookie2.domain) {
+        if (!domainValueRegExp.test(cookie2.domain)) {
+          throw new TypeError(`option domain is invalid: ${cookie2.domain}`);
         }
-        str += "; Domain=" + cookie3.domain;
+        str += "; Domain=" + cookie2.domain;
       }
-      if (cookie3.path) {
-        if (!pathValueRegExp.test(cookie3.path)) {
-          throw new TypeError(`option path is invalid: ${cookie3.path}`);
+      if (cookie2.path) {
+        if (!pathValueRegExp.test(cookie2.path)) {
+          throw new TypeError(`option path is invalid: ${cookie2.path}`);
         }
-        str += "; Path=" + cookie3.path;
+        str += "; Path=" + cookie2.path;
       }
-      if (cookie3.expires) {
-        if (!isDate3(cookie3.expires) || !Number.isFinite(cookie3.expires.valueOf())) {
-          throw new TypeError(`option expires is invalid: ${cookie3.expires}`);
+      if (cookie2.expires) {
+        if (!isDate3(cookie2.expires) || !Number.isFinite(cookie2.expires.valueOf())) {
+          throw new TypeError(`option expires is invalid: ${cookie2.expires}`);
         }
-        str += "; Expires=" + cookie3.expires.toUTCString();
+        str += "; Expires=" + cookie2.expires.toUTCString();
       }
-      if (cookie3.httpOnly) {
+      if (cookie2.httpOnly) {
         str += "; HttpOnly";
       }
-      if (cookie3.secure) {
+      if (cookie2.secure) {
         str += "; Secure";
       }
-      if (cookie3.partitioned) {
+      if (cookie2.partitioned) {
         str += "; Partitioned";
       }
-      if (cookie3.priority) {
-        const priority = typeof cookie3.priority === "string" ? cookie3.priority.toLowerCase() : void 0;
+      if (cookie2.priority) {
+        const priority = typeof cookie2.priority === "string" ? cookie2.priority.toLowerCase() : void 0;
         switch (priority) {
           case "low":
             str += "; Priority=Low";
@@ -23412,11 +23412,11 @@ var require_dist2 = __commonJS({
             str += "; Priority=High";
             break;
           default:
-            throw new TypeError(`option priority is invalid: ${cookie3.priority}`);
+            throw new TypeError(`option priority is invalid: ${cookie2.priority}`);
         }
       }
-      if (cookie3.sameSite) {
-        const sameSite = typeof cookie3.sameSite === "string" ? cookie3.sameSite.toLowerCase() : cookie3.sameSite;
+      if (cookie2.sameSite) {
+        const sameSite = typeof cookie2.sameSite === "string" ? cookie2.sameSite.toLowerCase() : cookie2.sameSite;
         switch (sameSite) {
           case true:
           case "strict":
@@ -23429,7 +23429,7 @@ var require_dist2 = __commonJS({
             str += "; SameSite=None";
             break;
           default:
-            throw new TypeError(`option sameSite is invalid: ${cookie3.sameSite}`);
+            throw new TypeError(`option sameSite is invalid: ${cookie2.sameSite}`);
         }
       }
       return str;
@@ -34370,14 +34370,14 @@ var require_buffer_equal_constant_time = __commonJS({
 var require_jwa = __commonJS({
   "node_modules/jwa/index.js"(exports, module2) {
     var Buffer2 = require_safe_buffer().Buffer;
-    var crypto7 = __require("crypto");
+    var crypto8 = __require("crypto");
     var formatEcdsa = require_ecdsa_sig_formatter();
     var util2 = __require("util");
     var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
     var MSG_INVALID_SECRET = "secret must be a string or buffer";
     var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
     var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
-    var supportsKeyObjects = typeof crypto7.createPublicKey === "function";
+    var supportsKeyObjects = typeof crypto8.createPublicKey === "function";
     if (supportsKeyObjects) {
       MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
       MSG_INVALID_SECRET += "or a KeyObject";
@@ -34467,17 +34467,17 @@ var require_jwa = __commonJS({
       return function sign2(thing, secret) {
         checkIsSecretKey(secret);
         thing = normalizeInput(thing);
-        var hmac2 = crypto7.createHmac("sha" + bits, secret);
+        var hmac2 = crypto8.createHmac("sha" + bits, secret);
         var sig = (hmac2.update(thing), hmac2.digest("base64"));
         return fromBase64(sig);
       };
     }
     var bufferEqual;
-    var timingSafeEqual = "timingSafeEqual" in crypto7 ? function timingSafeEqual2(a, b3) {
+    var timingSafeEqual = "timingSafeEqual" in crypto8 ? function timingSafeEqual2(a, b3) {
       if (a.byteLength !== b3.byteLength) {
         return false;
       }
-      return crypto7.timingSafeEqual(a, b3);
+      return crypto8.timingSafeEqual(a, b3);
     } : function timingSafeEqual2(a, b3) {
       if (!bufferEqual) {
         bufferEqual = require_buffer_equal_constant_time();
@@ -34494,7 +34494,7 @@ var require_jwa = __commonJS({
       return function sign2(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto7.createSign("RSA-SHA" + bits);
+        var signer = crypto8.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign(privateKey, "base64"));
         return fromBase64(sig);
       };
@@ -34504,7 +34504,7 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto7.createVerify("RSA-SHA" + bits);
+        var verifier = crypto8.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify(publicKey, signature, "base64");
       };
@@ -34513,11 +34513,11 @@ var require_jwa = __commonJS({
       return function sign2(thing, privateKey) {
         checkIsPrivateKey(privateKey);
         thing = normalizeInput(thing);
-        var signer = crypto7.createSign("RSA-SHA" + bits);
+        var signer = crypto8.createSign("RSA-SHA" + bits);
         var sig = (signer.update(thing), signer.sign({
           key: privateKey,
-          padding: crypto7.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto7.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto8.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto8.constants.RSA_PSS_SALTLEN_DIGEST
         }, "base64"));
         return fromBase64(sig);
       };
@@ -34527,12 +34527,12 @@ var require_jwa = __commonJS({
         checkIsPublicKey(publicKey);
         thing = normalizeInput(thing);
         signature = toBase64(signature);
-        var verifier = crypto7.createVerify("RSA-SHA" + bits);
+        var verifier = crypto8.createVerify("RSA-SHA" + bits);
         verifier.update(thing);
         return verifier.verify({
           key: publicKey,
-          padding: crypto7.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto7.constants.RSA_PSS_SALTLEN_DIGEST
+          padding: crypto8.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto8.constants.RSA_PSS_SALTLEN_DIGEST
         }, signature, "base64");
       };
     }
@@ -34863,7 +34863,7 @@ var require_urlsafe_base64_helper = __commonJS({
 var require_vapid_helper = __commonJS({
   "node_modules/web-push/src/vapid-helper.js"(exports, module2) {
     "use strict";
-    var crypto7 = __require("crypto");
+    var crypto8 = __require("crypto");
     var asn1 = require_asn1();
     var jws = require_jws();
     var { URL: URL3 } = __require("url");
@@ -34890,7 +34890,7 @@ var require_vapid_helper = __commonJS({
       });
     }
     function generateVAPIDKeys() {
-      const curve = crypto7.createECDH("prime256v1");
+      const curve = crypto8.createECDH("prime256v1");
       curve.generateKeys();
       let publicKeyBuffer = curve.getPublicKey();
       let privateKeyBuffer = curve.getPrivateKey();
@@ -35040,7 +35040,7 @@ var require_vapid_helper = __commonJS({
 var require_ece = __commonJS({
   "node_modules/http_ece/ece.js"(exports, module2) {
     "use strict";
-    var crypto7 = __require("crypto");
+    var crypto8 = __require("crypto");
     var AES_GCM = "aes-128-gcm";
     var PAD_SIZE = { "aes128gcm": 1, "aesgcm": 2 };
     var TAG_LENGTH = 16;
@@ -35067,7 +35067,7 @@ var require_ece = __commonJS({
       return b3;
     }
     function HMAC_hash(key, input2) {
-      var hmac2 = crypto7.createHmac("sha256", key);
+      var hmac2 = crypto8.createHmac("sha256", key);
       hmac2.update(input2);
       return hmac2.digest();
     }
@@ -35335,7 +35335,7 @@ var require_ece = __commonJS({
     function decryptRecord(key, counter, buffer2, header, last) {
       keylog("decrypt", buffer2);
       var nonce = generateNonce(key.nonce, counter);
-      var gcm = crypto7.createDecipheriv(AES_GCM, key.key, nonce);
+      var gcm = crypto8.createDecipheriv(AES_GCM, key.key, nonce);
       gcm.setAuthTag(buffer2.slice(buffer2.length - TAG_LENGTH));
       var data = gcm.update(buffer2.slice(0, buffer2.length - TAG_LENGTH));
       data = Buffer.concat([data, gcm.final()]);
@@ -35383,7 +35383,7 @@ var require_ece = __commonJS({
       keylog("encrypt", buffer2);
       pad = pad || 0;
       var nonce = generateNonce(key.nonce, counter);
-      var gcm = crypto7.createCipheriv(AES_GCM, key.key, nonce);
+      var gcm = crypto8.createCipheriv(AES_GCM, key.key, nonce);
       var ciphertext = [];
       var padSize = PAD_SIZE[header.version];
       var padding = Buffer.alloc(pad + padSize);
@@ -35426,7 +35426,7 @@ var require_ece = __commonJS({
       }
       var header = parseParams(params);
       if (!header.salt) {
-        header.salt = crypto7.randomBytes(KEY_LENGTH);
+        header.salt = crypto8.randomBytes(KEY_LENGTH);
       }
       var result;
       if (header.version === "aes128gcm") {
@@ -35491,7 +35491,7 @@ var require_ece = __commonJS({
 var require_encryption_helper = __commonJS({
   "node_modules/web-push/src/encryption-helper.js"(exports, module2) {
     "use strict";
-    var crypto7 = __require("crypto");
+    var crypto8 = __require("crypto");
     var ece = require_ece();
     var encrypt = function(userPublicKey, userAuth, payload, contentEncoding) {
       if (!userPublicKey) {
@@ -35518,9 +35518,9 @@ var require_encryption_helper = __commonJS({
       if (typeof payload === "string" || payload instanceof String) {
         payload = Buffer.from(payload);
       }
-      const localCurve = crypto7.createECDH("prime256v1");
+      const localCurve = crypto8.createECDH("prime256v1");
       const localPublicKey = localCurve.generateKeys();
-      const salt = crypto7.randomBytes(16).toString("base64url");
+      const salt = crypto8.randomBytes(16).toString("base64url");
       const cipherText = ece.encrypt(payload, {
         version: contentEncoding,
         dh: userPublicKey,
@@ -36362,7 +36362,14 @@ async function createPushSubscription(data) {
   const db = getDb();
   const existing = await getSubscriptionByEndpoint(data.endpoint);
   if (existing) {
-    return db.update(pushSubscriptions).set({ salonId: data.salonId, userId: data.userId }).where(eq(pushSubscriptions.id, existing.id)).returning();
+    const sameDevice = existing.userId === data.userId || existing.p256dh === data.p256dh && existing.auth === data.auth;
+    if (!sameDevice) return [];
+    return db.update(pushSubscriptions).set({
+      salonId: data.salonId,
+      userId: data.userId,
+      p256dh: data.p256dh,
+      auth: data.auth
+    }).where(eq(pushSubscriptions.id, existing.id)).returning();
   }
   return db.insert(pushSubscriptions).values(data).returning();
 }
@@ -36395,7 +36402,7 @@ import { createServer as createServerHTTP } from "http";
 import { Http2ServerRequest as Http2ServerRequest22, constants as h2constants2 } from "http2";
 import { Http2ServerRequest as Http2ServerRequest3 } from "http2";
 import { Readable as Readable3 } from "stream";
-import crypto6 from "crypto";
+import crypto7 from "crypto";
 async function readWithoutBlocking2(readPromise) {
   return Promise.race([readPromise, Promise.resolve().then(() => Promise.resolve(void 0))]);
 }
@@ -36748,7 +36755,7 @@ var init_dist2 = __esm({
     };
     X_ALREADY_SENT2 = "x-hono-already-sent";
     if (typeof global.crypto === "undefined") {
-      global.crypto = crypto6;
+      global.crypto = crypto7;
     }
     outgoingEnded2 = /* @__PURE__ */ Symbol("outgoingEnded");
     incomingDraining2 = /* @__PURE__ */ Symbol("incomingDraining");
@@ -38634,7 +38641,7 @@ var Context = class {
         if (k2 === "set-cookie") {
           const cookies = this.#res.headers.getSetCookie();
           _res.headers.delete("set-cookie");
-          for (const cookie3 of cookies) _res.headers.append("set-cookie", cookie3);
+          for (const cookie2 of cookies) _res.headers.append("set-cookie", cookie2);
         } else _res.headers.set(k2, v);
       }
     }
@@ -40171,12 +40178,12 @@ var MemoryStore = class {
   }
 };
 var isValidStore = (value) => !!value?.increment;
-function initStore(store, options) {
-  if (!isValidStore(store)) {
+function initStore(store2, options) {
+  if (!isValidStore(store2)) {
     throw new Error("The store is not correctly implemented!");
   }
-  if (typeof store.init === "function") {
-    store.init(options);
+  if (typeof store2.init === "function") {
+    store2.init(options);
   }
 }
 function rateLimiter(config2) {
@@ -40205,7 +40212,7 @@ function honoRateLimiter(config2) {
       if (typeof responseMessage === "string") return c.text(responseMessage);
       return c.json(responseMessage);
     },
-    store = new MemoryStore()
+    store: store2 = new MemoryStore()
   } = config2;
   const options = {
     windowMs,
@@ -40221,9 +40228,9 @@ function honoRateLimiter(config2) {
     skip,
     requestWasSuccessful,
     handler,
-    store
+    store: store2
   };
-  initStore(store, options);
+  initStore(store2, options);
   return async (c, next) => {
     const isSkippable = await skip(c);
     if (isSkippable) {
@@ -40231,7 +40238,7 @@ function honoRateLimiter(config2) {
       return;
     }
     const key = await keyGenerator(c);
-    const { totalHits, resetTime } = await store.increment(key);
+    const { totalHits, resetTime } = await store2.increment(key);
     const retrieveLimit = typeof limit === "function" ? limit(c) : limit;
     const _limit = await retrieveLimit;
     const info = {
@@ -40242,8 +40249,8 @@ function honoRateLimiter(config2) {
     };
     c.set(requestPropertyName, info);
     c.set(requestStorePropertyName, {
-      getKey: store.get?.bind(store),
-      resetKey: store.resetKey.bind(store)
+      getKey: store2.get?.bind(store2),
+      resetKey: store2.resetKey.bind(store2)
     });
     if (standardHeaders && !c.finalized) {
       if (standardHeaders === "draft-7") {
@@ -40255,7 +40262,7 @@ function honoRateLimiter(config2) {
     let decremented = false;
     const decrementKey = async () => {
       if (!decremented) {
-        await store.decrement(key);
+        await store2.decrement(key);
         decremented = true;
       }
     };
@@ -40591,10 +40598,10 @@ var emptyUuid;
 function getRandomByte() {
   return safeMathRandom() * 16;
 }
-function uuid4(crypto7 = getCrypto()) {
+function uuid4(crypto8 = getCrypto()) {
   try {
-    if (crypto7?.randomUUID) {
-      return withRandomSafeContext(() => crypto7.randomUUID()).replace(/-/g, "");
+    if (crypto8?.randomUUID) {
+      return withRandomSafeContext(() => crypto8.randomUUID()).replace(/-/g, "");
     }
   } catch {
   }
@@ -46767,20 +46774,20 @@ function replaceExports(exports, exportName, wrappedConstructor) {
 // node_modules/@sentry/node/node_modules/@sentry/core/build/esm/integrations/express/request-layer-store.js
 var requestLayerStore = /* @__PURE__ */ new WeakMap();
 var storeLayer = (req, layer) => {
-  const store = requestLayerStore.get(req);
-  if (!store) {
+  const store2 = requestLayerStore.get(req);
+  if (!store2) {
     requestLayerStore.set(req, [layer]);
   } else {
-    store.push(layer);
+    store2.push(layer);
   }
 };
 var getStoredLayers = (req) => {
-  let store = requestLayerStore.get(req);
-  if (!store) {
-    store = [];
-    requestLayerStore.set(req, store);
+  let store2 = requestLayerStore.get(req);
+  if (!store2) {
+    store2 = [];
+    requestLayerStore.set(req, store2);
   }
-  return store;
+  return store2;
 };
 
 // node_modules/@sentry/node/node_modules/@sentry/core/build/esm/integrations/express/types.js
@@ -48007,10 +48014,10 @@ var emptyUuid2;
 function getRandomByte2() {
   return safeMathRandom2() * 16;
 }
-function uuid42(crypto7 = getCrypto2()) {
+function uuid42(crypto8 = getCrypto2()) {
   try {
-    if (crypto7?.randomUUID) {
-      return withRandomSafeContext2(() => crypto7.randomUUID()).replace(/-/g, "");
+    if (crypto8?.randomUUID) {
+      return withRandomSafeContext2(() => crypto8.randomUUID()).replace(/-/g, "");
     }
   } catch {
   }
@@ -54031,10 +54038,10 @@ function parseCookieHeader(value, isSetCookie) {
   const cookieString = isSetCookie && semicolonIndex !== -1 ? value.substring(0, semicolonIndex) : value;
   const cookies = isSetCookie ? [cookieString] : cookieString.split("; ");
   const result = {};
-  for (const cookie3 of cookies) {
-    const equalSignIndex = cookie3.indexOf("=");
-    const cookieKey = (equalSignIndex !== -1 ? cookie3.substring(0, equalSignIndex) : cookie3).toLowerCase();
-    const cookieValue = equalSignIndex !== -1 ? cookie3.substring(equalSignIndex + 1) : "";
+  for (const cookie2 of cookies) {
+    const equalSignIndex = cookie2.indexOf("=");
+    const cookieKey = (equalSignIndex !== -1 ? cookie2.substring(0, equalSignIndex) : cookie2).toLowerCase();
+    const cookieValue = equalSignIndex !== -1 ? cookie2.substring(equalSignIndex + 1) : "";
     result[cookieKey] = cookieValue;
   }
   return result;
@@ -57214,10 +57221,10 @@ var emptyUuid3;
 function getRandomByte3() {
   return safeMathRandom3() * 16;
 }
-function uuid43(crypto7 = getCrypto3()) {
+function uuid43(crypto8 = getCrypto3()) {
   try {
-    if (crypto7?.randomUUID) {
-      return withRandomSafeContext3(() => crypto7.randomUUID()).replace(/-/g, "");
+    if (crypto8?.randomUUID) {
+      return withRandomSafeContext3(() => crypto8.randomUUID()).replace(/-/g, "");
     }
   } catch {
   }
@@ -64987,10 +64994,10 @@ var emptyUuid4;
 function getRandomByte4() {
   return safeMathRandom4() * 16;
 }
-function uuid44(crypto7 = getCrypto4()) {
+function uuid44(crypto8 = getCrypto4()) {
   try {
-    if (crypto7?.randomUUID) {
-      return withRandomSafeContext4(() => crypto7.randomUUID()).replace(/-/g, "");
+    if (crypto8?.randomUUID) {
+      return withRandomSafeContext4(() => crypto8.randomUUID()).replace(/-/g, "");
     }
   } catch {
   }
@@ -76555,12 +76562,12 @@ function getCauseFromUnknown(cause) {
 function getTRPCErrorFromUnknown(cause) {
   if (cause instanceof TRPCError) return cause;
   if (cause instanceof Error && cause.name === "TRPCError") return cause;
-  const trpcError = new TRPCError({
+  const trpcError2 = new TRPCError({
     code: "INTERNAL_SERVER_ERROR",
     cause
   });
-  if (cause instanceof Error && cause.stack) trpcError.stack = cause.stack;
-  return trpcError;
+  if (cause instanceof Error && cause.stack) trpcError2.stack = cause.stack;
+  return trpcError2;
 }
 var TRPCError = class extends Error {
   constructor(opts) {
@@ -77937,10 +77944,10 @@ function _createBatchStreamProducer() {
 }
 function jsonlStreamProducer(opts) {
   let stream = readableStreamFrom(createBatchStreamProducer(opts));
-  const { serialize: serialize4 } = opts;
-  if (serialize4) stream = stream.pipeThrough(new TransformStream({ transform(chunk, controller) {
+  const { serialize: serialize3 } = opts;
+  if (serialize3) stream = stream.pipeThrough(new TransformStream({ transform(chunk, controller) {
     if (chunk === PING_SYM) controller.enqueue(PING_SYM);
-    else controller.enqueue(serialize4(chunk));
+    else controller.enqueue(serialize3(chunk));
   } }));
   return stream.pipeThrough(new TransformStream({ transform(chunk, controller) {
     if (chunk === PING_SYM) controller.enqueue(" ");
@@ -77983,7 +77990,7 @@ var CONNECTED_EVENT = "connected";
 var RETURN_EVENT = "return";
 function sseStreamProducer(opts) {
   var _opts$ping$enabled, _opts$ping, _opts$ping$intervalMs, _opts$ping2, _opts$client;
-  const { serialize: serialize4 = identity } = opts;
+  const { serialize: serialize3 = identity } = opts;
   const ping = {
     enabled: (_opts$ping$enabled = (_opts$ping = opts.ping) === null || _opts$ping === void 0 ? void 0 : _opts$ping.enabled) !== null && _opts$ping$enabled !== void 0 ? _opts$ping$enabled : false,
     intervalMs: (_opts$ping$intervalMs = (_opts$ping2 = opts.ping) === null || _opts$ping2 === void 0 ? void 0 : _opts$ping2.intervalMs) !== null && _opts$ping$intervalMs !== void 0 ? _opts$ping$intervalMs : 1e3
@@ -78025,7 +78032,7 @@ function sseStreamProducer(opts) {
               id: value[0],
               data: value[1]
             } : { data: value };
-            chunk.data = JSON.stringify(serialize4(chunk.data));
+            chunk.data = JSON.stringify(serialize3(chunk.data));
             yield chunk;
             value = null;
             chunk = null;
@@ -78062,7 +78069,7 @@ function sseStreamProducer(opts) {
         const data = (_opts$formatError = (_opts$formatError2 = opts.formatError) === null || _opts$formatError2 === void 0 ? void 0 : _opts$formatError2.call(opts, { error: error66 })) !== null && _opts$formatError !== void 0 ? _opts$formatError : null;
         yield {
           event: SERIALIZED_ERROR_EVENT,
-          data: JSON.stringify(serialize4(data))
+          data: JSON.stringify(serialize3(data))
         };
       }
     });
@@ -80605,8 +80612,8 @@ function anchor(source) {
 }
 var date = /* @__PURE__ */ anchor(dateSource);
 function timeSource(args) {
-  const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
-  const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
+  const hhmm2 = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
+  const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm2}` : args.precision === 0 ? `${hhmm2}:[0-5]\\d` : `${hhmm2}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm2}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm2}(?::[0-5]\\d(?:\\.\\d+)?)?`;
   return regex;
 }
 function time(args) {
@@ -101355,7 +101362,7 @@ var SignJWT = class {
 };
 
 // server/local-auth-router.ts
-import crypto4 from "node:crypto";
+import crypto5 from "node:crypto";
 
 // contracts/segment-palettes.ts
 function hexToHsl(hex3) {
@@ -101492,9 +101499,11 @@ var themes = {
     segment: "aesthetic_clinic",
     name: "Luxo",
     palette: buildPalette(
-      "#8B5CF6",
-      "#D4AF37",
+      // violeta profundo (era #8B5CF6, branco 4,23:1 — ilegível). Não usar
+      // #7C3AED: é a primária do "Sofisticado" e os dois ficariam iguais.
       "#6D28D9",
+      "#D4AF37",
+      "#4C1D95",
       "#F8FAFC",
       "#0F172A"
     )
@@ -102825,11 +102834,75 @@ function requestOrigin(ctx) {
   return env.corsOrigin || "http://localhost:3000";
 }
 
+// server/lib/session-fingerprint.ts
+init_env();
+import crypto4 from "node:crypto";
+function passwordFingerprint(passwordHash, secret = env.appSecret) {
+  return crypto4.createHmac("sha256", secret).update(passwordHash).digest("base64url").slice(0, 22);
+}
+function sessionMatchesPassword(claimFingerprint, currentPasswordHash, secret = env.appSecret) {
+  if (!claimFingerprint) return false;
+  const expected = passwordFingerprint(currentPasswordHash, secret);
+  const a = Buffer.from(claimFingerprint);
+  const b3 = Buffer.from(expected);
+  return a.length === b3.length && crypto4.timingSafeEqual(a, b3);
+}
+
+// server/lib/rate-limit.ts
+var store = /* @__PURE__ */ new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of store.entries()) {
+    if (entry.resetAt < now) {
+      store.delete(key);
+    }
+  }
+}, 6e4);
+function checkRateLimit(key, maxRequests, windowMs) {
+  const now = Date.now();
+  const entry = store.get(key);
+  if (!entry || entry.resetAt < now) {
+    const resetAt = now + windowMs;
+    store.set(key, { count: 1, resetAt });
+    return { allowed: true, remaining: maxRequests - 1, resetAt };
+  }
+  if (entry.count >= maxRequests) {
+    return { allowed: false, remaining: 0, resetAt: entry.resetAt };
+  }
+  entry.count++;
+  return {
+    allowed: true,
+    remaining: maxRequests - entry.count,
+    resetAt: entry.resetAt
+  };
+}
+function isLockedOut(key, maxFailures) {
+  const entry = store.get(key);
+  if (!entry || entry.resetAt < Date.now()) return false;
+  return entry.count >= maxFailures;
+}
+function registerFailure(key, windowMs) {
+  const now = Date.now();
+  const entry = store.get(key);
+  if (!entry || entry.resetAt < now) {
+    store.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
+  entry.count++;
+}
+function clearFailures(key) {
+  store.delete(key);
+}
+
 // server/local-auth-router.ts
 var JWT_ALG = "HS256";
 async function signToken(payload) {
   const secret = new TextEncoder().encode(env.appSecret);
-  return new SignJWT(payload).setProtectedHeader({ alg: JWT_ALG }).setIssuedAt().setExpirationTime("7d").sign(secret);
+  return new SignJWT({
+    userId: payload.userId,
+    email: payload.email,
+    pwv: passwordFingerprint(payload.passwordHash)
+  }).setProtectedHeader({ alg: JWT_ALG }).setIssuedAt().setExpirationTime("7d").sign(secret);
 }
 async function verifyToken(token) {
   try {
@@ -102842,6 +102915,20 @@ async function verifyToken(token) {
     return null;
   }
 }
+function setSessionCookie(ctx, token) {
+  const cookieOpts = getSessionCookieOptions(ctx.req.headers);
+  ctx.resHeaders.append(
+    "Set-Cookie",
+    cookie.serialize(Session.cookieName, token, {
+      httpOnly: cookieOpts.httpOnly,
+      path: cookieOpts.path,
+      sameSite: cookieOpts.sameSite?.toLowerCase(),
+      secure: cookieOpts.secure,
+      maxAge: 7 * 24 * 60 * 60
+      // 7 dias
+    })
+  );
+}
 async function authenticateLocalRequest(headers) {
   const cookies = headers.get("cookie") || "";
   const match3 = cookies.match(new RegExp(`${Session.cookieName}=([^;]+)`));
@@ -102850,7 +102937,7 @@ async function authenticateLocalRequest(headers) {
   const claim2 = await verifyToken(token);
   if (!claim2) return null;
   const db = getDb();
-  const [user] = await db.select({
+  const [row] = await db.select({
     id: localUsers.id,
     email: localUsers.email,
     name: localUsers.name,
@@ -102859,10 +102946,18 @@ async function authenticateLocalRequest(headers) {
     avatar: localUsers.name,
     createdAt: localUsers.createdAt,
     updatedAt: localUsers.updatedAt,
-    lastSignInAt: localUsers.lastSignInAt
+    lastSignInAt: localUsers.lastSignInAt,
+    passwordHash: localUsers.passwordHash
   }).from(localUsers).where(eq(localUsers.id, claim2.userId)).limit(1);
-  return user ?? null;
+  if (!row) return null;
+  if (!sessionMatchesPassword(claim2.pwv, row.passwordHash)) return null;
+  const { passwordHash: _omit, ...user } = row;
+  void _omit;
+  return user;
 }
+var LOGIN_MAX_FAILURES = 10;
+var LOGIN_LOCK_MS = 15 * 60 * 1e3;
+var loginKey = (email3) => `login-fail:${email3.trim().toLowerCase()}`;
 var localAuthRouter = createRouter({
   register: publicQuery.input(
     external_exports.object({
@@ -102893,9 +102988,17 @@ var localAuthRouter = createRouter({
       password: external_exports.string()
     })
   ).mutation(async ({ input: input2, ctx }) => {
+    const key = loginKey(input2.email);
+    if (isLockedOut(key, LOGIN_MAX_FAILURES)) {
+      throw new TRPCError({
+        code: "TOO_MANY_REQUESTS",
+        message: "Muitas tentativas para este e-mail. Aguarde 15 minutos ou recupere sua senha."
+      });
+    }
     const db = getDb();
     const [user] = await db.select().from(localUsers).where(eq(localUsers.email, input2.email)).limit(1);
     if (!user) {
+      registerFailure(key, LOGIN_LOCK_MS);
       throw new TRPCError({
         code: "UNAUTHORIZED",
         message: "Email ou senha incorretos"
@@ -102903,25 +103006,20 @@ var localAuthRouter = createRouter({
     }
     const valid = await bcryptjs_default.compare(input2.password, user.passwordHash);
     if (!valid) {
+      registerFailure(key, LOGIN_LOCK_MS);
       throw new TRPCError({
         code: "UNAUTHORIZED",
         message: "Email ou senha incorretos"
       });
     }
+    clearFailures(key);
     await db.update(localUsers).set({ lastSignInAt: /* @__PURE__ */ new Date() }).where(eq(localUsers.id, user.id));
-    const token = await signToken({ userId: user.id, email: user.email });
-    const cookieOpts = getSessionCookieOptions(ctx.req.headers);
-    ctx.resHeaders.append(
-      "Set-Cookie",
-      cookie.serialize(Session.cookieName, token, {
-        httpOnly: cookieOpts.httpOnly,
-        path: cookieOpts.path,
-        sameSite: cookieOpts.sameSite?.toLowerCase(),
-        secure: cookieOpts.secure,
-        maxAge: 7 * 24 * 60 * 60
-        // 7 dias
-      })
-    );
+    const token = await signToken({
+      userId: user.id,
+      email: user.email,
+      passwordHash: user.passwordHash
+    });
+    setSessionCookie(ctx, token);
     return {
       success: true,
       user: {
@@ -102958,6 +103056,12 @@ var localAuthRouter = createRouter({
     }
     const passwordHash = await bcryptjs_default.hash(input2.newPassword, 12);
     await db.update(localUsers).set({ passwordHash }).where(eq(localUsers.id, user.id));
+    const token = await signToken({
+      userId: user.id,
+      email: user.email,
+      passwordHash
+    });
+    setSessionCookie(ctx, token);
     return { success: true };
   }),
   requestPasswordReset: publicQuery.input(external_exports.object({ email: external_exports.string().email() })).mutation(async ({ ctx, input: input2 }) => {
@@ -102968,8 +103072,14 @@ var localAuthRouter = createRouter({
       message: "Se este e-mail estiver cadastrado, enviamos o link de recupera\xE7\xE3o."
     };
     if (!user) return genericResponse;
-    const token = crypto4.randomBytes(32).toString("hex");
-    const tokenHash = crypto4.createHash("sha256").update(token).digest("hex");
+    const resetLimit = checkRateLimit(
+      `reset-mail:${user.email.toLowerCase()}`,
+      3,
+      60 * 60 * 1e3
+    );
+    if (!resetLimit.allowed) return genericResponse;
+    const token = crypto5.randomBytes(32).toString("hex");
+    const tokenHash = crypto5.createHash("sha256").update(token).digest("hex");
     const expiresAt = new Date(Date.now() + 60 * 60 * 1e3);
     await db.insert(passwordResetTokens).values({
       userId: user.id,
@@ -103013,7 +103123,7 @@ Se n\xE3o foi voc\xEA, ignore este e-mail.`
       newPassword: external_exports.string().min(8)
     })
   ).mutation(async ({ input: input2 }) => {
-    const tokenHash = crypto4.createHash("sha256").update(input2.token).digest("hex");
+    const tokenHash = crypto5.createHash("sha256").update(input2.token).digest("hex");
     const db = getDb();
     const [row] = await db.select().from(passwordResetTokens).where(
       and(
@@ -103027,26 +103137,33 @@ Se n\xE3o foi voc\xEA, ignore este e-mail.`
         message: "Link expirado ou inv\xE1lido. Solicite um novo."
       });
     }
+    const claimed = await db.update(passwordResetTokens).set({ usedAt: /* @__PURE__ */ new Date() }).where(
+      and(
+        eq(passwordResetTokens.id, row.id),
+        isNull2(passwordResetTokens.usedAt)
+      )
+    ).returning({ id: passwordResetTokens.id });
+    if (claimed.length === 0) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Link expirado ou inv\xE1lido. Solicite um novo."
+      });
+    }
     const passwordHash = await bcryptjs_default.hash(input2.newPassword, 12);
     await db.update(localUsers).set({ passwordHash }).where(eq(localUsers.id, row.userId));
-    await db.update(passwordResetTokens).set({ usedAt: /* @__PURE__ */ new Date() }).where(eq(passwordResetTokens.id, row.id));
+    await db.update(passwordResetTokens).set({ usedAt: /* @__PURE__ */ new Date() }).where(
+      and(
+        eq(passwordResetTokens.userId, row.userId),
+        isNull2(passwordResetTokens.usedAt)
+      )
+    );
     return { success: true };
   }),
+  // Mesma validação do contexto (inclui impressão da senha)
   me: publicQuery.query(async ({ ctx }) => {
-    const cookies = ctx.req.headers.get("cookie") || "";
-    const match3 = cookies.match(new RegExp(`${Session.cookieName}=([^;]+)`));
-    const token = match3?.[1];
-    if (!token) return null;
-    const claim2 = await verifyToken(token);
-    if (!claim2) return null;
-    const db = getDb();
-    const [user] = await db.select({
-      id: localUsers.id,
-      email: localUsers.email,
-      name: localUsers.name,
-      role: localUsers.role
-    }).from(localUsers).where(eq(localUsers.id, claim2.userId)).limit(1);
-    return user ?? null;
+    const user = await authenticateLocalRequest(ctx.req.headers);
+    if (!user) return null;
+    return { id: user.id, email: user.email, name: user.name, role: user.role };
   }),
   logout: publicQuery.mutation(async ({ ctx }) => {
     const cookieOpts = getSessionCookieOptions(ctx.req.headers);
@@ -103064,33 +103181,107 @@ Se n\xE3o foi voc\xEA, ignore este e-mail.`
   })
 });
 
+// server/salon-router.ts
+init_drizzle_orm();
+init_schema2();
+init_connection2();
+
 // server/queries/salon.ts
 init_drizzle_orm();
 init_connection2();
-init_schema2();
-async function createSalon(data) {
-  const db = getDb();
-  const [{ id }] = await db.insert(salons).values(data).returning();
-  return db.query.salons.findFirst({ where: eq(salons.id, id) });
+
+// server/lib/booking.ts
+function addMinutes(hhmm2, minutes) {
+  const [h, m] = hhmm2.split(":").map(Number);
+  const total = (h * 60 + m + minutes) % (24 * 60);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(
+    total % 60
+  ).padStart(2, "0")}`;
 }
+function floorToSlot(hhmm2, stepMinutes = 30) {
+  const [h, m] = hhmm2.split(":").map(Number);
+  const total = h * 60 + m;
+  const floored = total - total % stepMinutes;
+  return `${String(Math.floor(floored / 60)).padStart(2, "0")}:${String(
+    floored % 60
+  ).padStart(2, "0")}`;
+}
+function generateSlots(dayStart, dayEnd, stepMinutes) {
+  const [sh, sm] = dayStart.split(":").map(Number);
+  const [eh, em] = dayEnd.split(":").map(Number);
+  const slots = [];
+  let t2 = sh * 60 + sm;
+  const end = eh * 60 + em;
+  while (t2 < end) {
+    slots.push(
+      `${String(Math.floor(t2 / 60)).padStart(2, "0")}:${String(
+        t2 % 60
+      ).padStart(2, "0")}`
+    );
+    t2 += stepMinutes;
+  }
+  return slots;
+}
+var IGNORED_STATUSES = ["cancelled", "no_show"];
+var hhmm = (t2) => t2.slice(0, 5);
+function intervalsOverlap(startA, endA, startB, endB) {
+  return hhmm(startA) < hhmm(endB) && hhmm(endA) > hhmm(startB);
+}
+function isProfessionalFree(professionalId, appointments2, startTime, endTime) {
+  return !appointments2.some((a) => {
+    if (IGNORED_STATUSES.includes(a.status))
+      return false;
+    if (a.professionalId !== professionalId || !a.endTime) return false;
+    return intervalsOverlap(a.startTime, a.endTime, startTime, endTime);
+  });
+}
+function findFreeProfessional(professionals2, appointments2, startTime, endTime) {
+  return professionals2.find(
+    (p) => isProfessionalFree(p.id, appointments2, startTime, endTime)
+  ) ?? null;
+}
+function calcCommission(amount, commissionRate) {
+  return Number((amount * commissionRate / 100).toFixed(2));
+}
+function freeSlotsForAnyone(professionals2, appointments2, schedule, durationMinutes) {
+  if (professionals2.length === 0) return [];
+  return generateSlots(
+    schedule.dayStart,
+    schedule.dayEnd,
+    schedule.slotMinutes
+  ).filter((slot) => {
+    const slotEnd = addMinutes(slot, durationMinutes);
+    return professionals2.some(
+      (p) => isProfessionalFree(p.id, appointments2, slot, slotEnd)
+    );
+  });
+}
+
+// server/queries/salon.ts
+init_schema2();
 async function getSalonById(id) {
   return getDb().query.salons.findFirst({ where: eq(salons.id, id) });
 }
 async function getSalonsByUser(userId) {
   return getDb().select({ salon: salons, role: salonUsers.role }).from(salons).innerJoin(salonUsers, eq(salonUsers.salonId, salons.id)).where(and(eq(salonUsers.userId, userId), eq(salonUsers.isActive, true)));
 }
-async function addUserToSalon(salonId, userId, role = "professional") {
-  return getDb().insert(salonUsers).values({ salonId, userId, role }).onConflictDoUpdate({
-    target: salonUsers.userId,
-    set: { role, isActive: true }
+async function attachUserToSalon(db, salonId, userId, role) {
+  const existing = await db.query.salonUsers.findFirst({
+    where: eq(salonUsers.userId, userId)
   });
+  if (!existing) {
+    await db.insert(salonUsers).values({ salonId, userId, role });
+    return true;
+  }
+  if (existing.isActive) return false;
+  const updated = await db.update(salonUsers).set({ salonId, role, isActive: true }).where(and(eq(salonUsers.id, existing.id), eq(salonUsers.isActive, false))).returning({ id: salonUsers.id });
+  return updated.length > 0;
 }
 async function updateSalon(id, data) {
   await getDb().update(salons).set(data).where(eq(salons.id, id));
   return getSalonById(id);
 }
-async function createClient(data) {
-  const db = getDb();
+async function createClient(data, db = getDb()) {
   const [{ id }] = await db.insert(clients).values(data).returning();
   return db.query.clients.findFirst({ where: eq(clients.id, id) });
 }
@@ -103173,18 +103364,29 @@ async function deleteProfessional(id, salonId) {
 async function reactivateProfessional(id, salonId) {
   await getDb().update(professionals).set({ isActive: true }).where(and(eq(professionals.id, id), eq(professionals.salonId, salonId)));
 }
-async function createAppointment(data) {
-  const db = getDb();
+async function createAppointment(data, db = getDb()) {
   const [{ id }] = await db.insert(appointments).values(data).returning();
   return db.query.appointments.findFirst({ where: eq(appointments.id, id) });
 }
-async function getAppointmentsBySalon(salonId, fromDate, toDate2) {
+async function getAppointmentsBySalon(salonId, fromDate, toDate2, db = getDb()) {
   const conditions = [eq(appointments.salonId, salonId)];
   if (fromDate)
     conditions.push(sql`${appointments.appointmentDate} >= ${fromDate}`);
   if (toDate2)
     conditions.push(sql`${appointments.appointmentDate} <= ${toDate2}`);
-  return getDb().select().from(appointments).where(and(...conditions)).orderBy(appointments.appointmentDate, appointments.startTime);
+  return db.select().from(appointments).where(and(...conditions)).orderBy(appointments.appointmentDate, appointments.startTime);
+}
+var AGENDA_LOCK_NS = 7101;
+async function lockSalonAgenda(tx, salonId) {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(${AGENDA_LOCK_NS}, ${salonId})`
+  );
+}
+async function findProfessionalConflict(db, p) {
+  const day2 = await getAppointmentsBySalon(p.salonId, p.date, p.date, db);
+  return day2.find(
+    (a) => a.id !== p.ignoreAppointmentId && a.professionalId === p.professionalId && !!a.endTime && a.status !== "cancelled" && a.status !== "no_show" && intervalsOverlap(a.startTime, a.endTime, p.startTime, p.endTime)
+  );
 }
 async function getAppointmentsByProfessional(salonId, professionalId, fromDate, toDate2) {
   const conditions = [
@@ -103221,12 +103423,22 @@ async function updateAppointment(id, salonId, data) {
   await getDb().update(appointments).set(data).where(and(eq(appointments.id, id), eq(appointments.salonId, salonId)));
   return getAppointmentById(id, salonId);
 }
-async function createFinancialRecord(data) {
-  const db = getDb();
-  const [{ id }] = await db.insert(financialRecords).values(data).returning();
-  return db.query.financialRecords.findFirst({
-    where: eq(financialRecords.id, id)
-  });
+async function lockAppointmentForUpdate(tx, id, salonId) {
+  const [row] = await tx.select().from(appointments).where(and(eq(appointments.id, id), eq(appointments.salonId, salonId))).for("update");
+  return row;
+}
+async function hasServiceRecordForAppointment(tx, appointmentId) {
+  const rows = await tx.select({ id: financialRecords.id }).from(financialRecords).where(
+    and(
+      eq(financialRecords.appointmentId, appointmentId),
+      eq(financialRecords.type, "service")
+    )
+  ).limit(1);
+  return rows.length > 0;
+}
+async function createFinancialRecord(data, db = getDb()) {
+  const [row] = await db.insert(financialRecords).values(data).returning();
+  return row;
 }
 async function getFinancialRecordsBySalon(salonId, fromDate, toDate2) {
   const conditions = [eq(financialRecords.salonId, salonId)];
@@ -103251,13 +103463,15 @@ async function getFinancialSummaryBySalon(salonId, fromDate, toDate2) {
   const totalRevenue = Number(row?.totalRevenue ?? 0);
   const totalCommission = Number(row?.totalCommission ?? 0);
   const totalExpenses = Number(row?.totalExpenses ?? 0);
+  const totalRefunds = Number(row?.totalRefunds ?? 0);
   return {
     totalRevenue,
-    totalRefunds: Number(row?.totalRefunds ?? 0),
+    totalRefunds,
     totalExpenses,
     totalCommission,
-    // ganho líquido de verdade: o que entrou menos comissões e despesas
-    netIncome: totalRevenue - totalCommission - totalExpenses,
+    // ganho líquido de verdade: o que entrou menos reembolsos, comissões e
+    // despesas (antes o reembolso não descontava)
+    netIncome: totalRevenue - totalRefunds - totalCommission - totalExpenses,
     count: Number(row?.count ?? 0)
   };
 }
@@ -103266,7 +103480,10 @@ async function updateFinancialRecord(id, salonId, data) {
     and(eq(financialRecords.id, id), eq(financialRecords.salonId, salonId))
   );
   return getDb().query.financialRecords.findFirst({
-    where: eq(financialRecords.id, id)
+    where: and(
+      eq(financialRecords.id, id),
+      eq(financialRecords.salonId, salonId)
+    )
   });
 }
 async function deleteFinancialRecord(id, salonId) {
@@ -103581,8 +103798,8 @@ async function getPublicProfessionals(salonId) {
     )
   ).orderBy(professionals.name);
 }
-async function getClientByPhone(salonId, phone) {
-  return getDb().query.clients.findFirst({
+async function getClientByPhone(salonId, phone, db = getDb()) {
+  return db.query.clients.findFirst({
     where: and(
       eq(clients.salonId, salonId),
       eq(clients.phone, phone),
@@ -103662,6 +103879,26 @@ async function refreshClientSegments(salonId) {
 init_drizzle_orm();
 init_connection2();
 init_schema2();
+
+// contracts/permissions.ts
+var AREA_ROLES = {
+  dashboard: ["owner", "admin", "professional", "receptionist"],
+  appointments: ["owner", "admin", "professional", "receptionist"],
+  clients: ["owner", "admin", "receptionist"],
+  services: ["owner", "admin"],
+  professionals: ["owner", "admin"],
+  financial: ["owner", "admin"],
+  products: ["owner", "admin"],
+  communications: ["owner", "admin", "receptionist"],
+  consent: ["owner", "admin"],
+  team: ["owner", "admin"],
+  settings: ["owner"]
+};
+function canAccess(role, area) {
+  return AREA_ROLES[area].includes(role);
+}
+
+// server/lib/tenant.ts
 async function findMembership(userId, salonId) {
   return getDb().query.salonUsers.findFirst({
     where: and(
@@ -103680,6 +103917,16 @@ async function assertSalonMember(userId, salonId) {
     });
   }
 }
+async function getSalonRoleOrThrow(userId, salonId) {
+  const membership = await findMembership(userId, salonId);
+  if (!membership) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Acesso negado a este estabelecimento."
+    });
+  }
+  return membership.role;
+}
 async function assertSalonAdmin(userId, salonId) {
   const membership = await findMembership(userId, salonId);
   if (!membership || membership.role !== "owner" && membership.role !== "admin") {
@@ -103695,6 +103942,79 @@ async function assertSalonOwner(userId, salonId) {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "Somente o dono do estabelecimento pode fazer isso."
+    });
+  }
+}
+async function assertSameSalon(salonId, refs) {
+  const db = getDb();
+  const checks = [];
+  if (refs.clientId != null)
+    checks.push(
+      db.query.clients.findFirst({
+        where: and(eq(clients.id, refs.clientId), eq(clients.salonId, salonId)),
+        columns: { id: true }
+      })
+    );
+  if (refs.professionalId != null)
+    checks.push(
+      db.query.professionals.findFirst({
+        where: and(
+          eq(professionals.id, refs.professionalId),
+          eq(professionals.salonId, salonId)
+        ),
+        columns: { id: true }
+      })
+    );
+  if (refs.serviceId != null)
+    checks.push(
+      db.query.services.findFirst({
+        where: and(
+          eq(services.id, refs.serviceId),
+          eq(services.salonId, salonId)
+        ),
+        columns: { id: true }
+      })
+    );
+  if (refs.appointmentId != null)
+    checks.push(
+      db.query.appointments.findFirst({
+        where: and(
+          eq(appointments.id, refs.appointmentId),
+          eq(appointments.salonId, salonId)
+        ),
+        columns: { id: true }
+      })
+    );
+  if (refs.formId != null)
+    checks.push(
+      db.query.consentForms.findFirst({
+        where: and(
+          eq(consentForms.id, refs.formId),
+          eq(consentForms.salonId, salonId)
+        ),
+        columns: { id: true }
+      })
+    );
+  const found = await Promise.all(checks);
+  if (found.some((row) => !row)) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "Cliente, profissional ou servi\xE7o n\xE3o pertence a este estabelecimento."
+    });
+  }
+}
+async function assertSalonRole(userId, salonId, area) {
+  const membership = await findMembership(userId, salonId);
+  if (!membership) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Acesso negado a este estabelecimento."
+    });
+  }
+  if (!canAccess(membership.role, area)) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Seu papel n\xE3o tem permiss\xE3o para acessar esta \xE1rea."
     });
   }
 }
@@ -103719,15 +104039,35 @@ var salonRouter = createRouter({
     })
   ).mutation(async ({ ctx, input: input2 }) => {
     const { segment, ...rest } = input2;
-    const salon = await createSalon({
-      ...rest,
-      segment,
-      plan: "free"
+    const db = getDb();
+    const alreadyMember = await db.query.salonUsers.findFirst({
+      where: and(
+        eq(salonUsers.userId, ctx.user.id),
+        eq(salonUsers.isActive, true)
+      )
     });
-    if (salon) {
-      await addUserToSalon(salon.id, ctx.user.id, "owner");
+    if (alreadyMember) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "Sua conta j\xE1 faz parte de um estabelecimento."
+      });
     }
-    return salon;
+    return db.transaction(async (tx) => {
+      const [created] = await tx.insert(salons).values({ ...rest, segment, plan: "free" }).returning();
+      const attached = await attachUserToSalon(
+        tx,
+        created.id,
+        ctx.user.id,
+        "owner"
+      );
+      if (!attached) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Sua conta j\xE1 faz parte de um estabelecimento."
+        });
+      }
+      return created;
+    });
   }),
   list: authedQuery.query(async ({ ctx }) => {
     const rows = await getSalonsByUser(ctx.user.id);
@@ -103867,11 +104207,11 @@ var customerRouter = createRouter({
     return getClientsBySalon(input2.salonId, input2.limit);
   }),
   byId: authedQuery.input(external_exports.object({ id: external_exports.number(), salonId: external_exports.number() })).query(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "clients");
     return getClientById(input2.id, input2.salonId);
   }),
   search: authedQuery.input(external_exports.object({ salonId: external_exports.number(), query: external_exports.string() })).query(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "clients");
     return searchClients(input2.salonId, input2.query);
   }),
   create: authedQuery.input(
@@ -103925,7 +104265,7 @@ var customerRouter = createRouter({
       consentGiven: external_exports.boolean().optional()
     })
   ).mutation(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "clients");
     const { id, salonId, birthDate, segmentManual, consentGiven, ...data } = input2;
     const result = await updateClient(id, salonId, {
       ...data,
@@ -103949,7 +104289,7 @@ var customerRouter = createRouter({
     return result;
   }),
   delete: authedQuery.input(external_exports.object({ id: external_exports.number(), salonId: external_exports.number() })).mutation(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "clients");
     await deleteClient(input2.id, input2.salonId);
     invalidateClientSegments(input2.salonId);
     await auditAction(
@@ -104223,71 +104563,10 @@ var professionalRouter = createRouter({
   })
 });
 
-// server/lib/booking.ts
-function addMinutes(hhmm, minutes) {
-  const [h, m] = hhmm.split(":").map(Number);
-  const total = (h * 60 + m + minutes) % (24 * 60);
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(
-    total % 60
-  ).padStart(2, "0")}`;
-}
-function floorToSlot(hhmm, stepMinutes = 30) {
-  const [h, m] = hhmm.split(":").map(Number);
-  const total = h * 60 + m;
-  const floored = total - total % stepMinutes;
-  return `${String(Math.floor(floored / 60)).padStart(2, "0")}:${String(
-    floored % 60
-  ).padStart(2, "0")}`;
-}
-function generateSlots(dayStart, dayEnd, stepMinutes) {
-  const [sh, sm] = dayStart.split(":").map(Number);
-  const [eh, em] = dayEnd.split(":").map(Number);
-  const slots = [];
-  let t2 = sh * 60 + sm;
-  const end = eh * 60 + em;
-  while (t2 < end) {
-    slots.push(
-      `${String(Math.floor(t2 / 60)).padStart(2, "0")}:${String(
-        t2 % 60
-      ).padStart(2, "0")}`
-    );
-    t2 += stepMinutes;
-  }
-  return slots;
-}
-var IGNORED_STATUSES = ["cancelled", "no_show"];
-function intervalsOverlap(startA, endA, startB, endB) {
-  return startA < endB && endA > startB;
-}
-function isProfessionalFree(professionalId, appointments2, startTime, endTime) {
-  return !appointments2.some((a) => {
-    if (IGNORED_STATUSES.includes(a.status))
-      return false;
-    if (a.professionalId !== professionalId || !a.endTime) return false;
-    return intervalsOverlap(a.startTime, a.endTime, startTime, endTime);
-  });
-}
-function findFreeProfessional(professionals2, appointments2, startTime, endTime) {
-  return professionals2.find(
-    (p) => isProfessionalFree(p.id, appointments2, startTime, endTime)
-  ) ?? null;
-}
-function calcCommission(amount, commissionRate) {
-  return Number((amount * commissionRate / 100).toFixed(2));
-}
-function freeSlotsForAnyone(professionals2, appointments2, schedule, durationMinutes) {
-  if (professionals2.length === 0) return [];
-  return generateSlots(
-    schedule.dayStart,
-    schedule.dayEnd,
-    schedule.slotMinutes
-  ).filter((slot) => {
-    const slotEnd = addMinutes(slot, durationMinutes);
-    return professionals2.some(
-      (p) => isProfessionalFree(p.id, appointments2, slot, slotEnd)
-    );
-  });
-}
+// server/appointment-router.ts
+init_drizzle_orm();
+init_schema2();
+init_connection2();
 
 // server/queries/followup.ts
 init_drizzle_orm();
@@ -105884,7 +106163,10 @@ function brDateString(d) {
 async function createFollowUpsFromAppointment(appointmentId, salonId) {
   const db = getDb();
   const appt = await db.query.appointments.findFirst({
-    where: eq(appointments.id, appointmentId)
+    where: and(
+      eq(appointments.id, appointmentId),
+      eq(appointments.salonId, salonId)
+    )
   });
   if (!appt || appt.status !== "completed") return 0;
   const doneServiceIds = [
@@ -105979,6 +106261,15 @@ async function deleteFollowUpsForCancelledAppointment(appointmentId, salonId) {
 }
 
 // server/appointment-router.ts
+async function assertSlotFree(tx, p) {
+  const conflict = await findProfessionalConflict(tx, p);
+  if (conflict) {
+    throw new TRPCError({
+      code: "CONFLICT",
+      message: `Este profissional j\xE1 tem um atendimento das ${conflict.startTime.slice(0, 5)} \xE0s ${String(conflict.endTime).slice(0, 5)} nesse dia. Escolha outro hor\xE1rio.`
+    });
+  }
+}
 async function buildExtraServicesSnapshot(salonId, ids) {
   if (ids.length === 0) return [];
   const salonServices = await getServicesBySalon(salonId, true);
@@ -106059,6 +106350,11 @@ var appointmentRouter = createRouter({
     })
   ).mutation(async ({ input: input2, ctx }) => {
     await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSameSalon(input2.salonId, {
+      clientId: input2.clientId,
+      professionalId: input2.professionalId,
+      serviceId: input2.serviceId
+    });
     const { salonId, extraServiceIds, ...data } = input2;
     const nowBR = new Date(
       (/* @__PURE__ */ new Date()).toLocaleString("en-US", { timeZone: "America/Sao_Paulo" })
@@ -106072,15 +106368,29 @@ var appointmentRouter = createRouter({
         message: "Esse hor\xE1rio j\xE1 passou. Escolha uma data futura."
       });
     }
-    const result = await createAppointment({
+    const extraServices = await buildExtraServicesSnapshot(
       salonId,
-      ...data,
-      appointmentDate: data.appointmentDate,
-      extraServices: await buildExtraServicesSnapshot(
+      extraServiceIds ?? []
+    );
+    const result = await getDb().transaction(async (tx) => {
+      await lockSalonAgenda(tx, salonId);
+      await assertSlotFree(tx, {
         salonId,
-        extraServiceIds ?? []
-      ),
-      status: "scheduled"
+        professionalId: data.professionalId,
+        date: data.appointmentDate,
+        startTime: data.startTime,
+        endTime: data.endTime
+      });
+      return createAppointment(
+        {
+          salonId,
+          ...data,
+          appointmentDate: data.appointmentDate,
+          extraServices,
+          status: "scheduled"
+        },
+        tx
+      );
     });
     await auditAction(
       "create",
@@ -106118,6 +106428,12 @@ var appointmentRouter = createRouter({
     })
   ).mutation(async ({ input: input2, ctx }) => {
     await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSameSalon(input2.salonId, {
+      appointmentId: input2.id,
+      clientId: input2.clientId,
+      professionalId: input2.professionalId,
+      serviceId: input2.serviceId
+    });
     const { id, salonId, price, appointmentDate, extraServiceIds, ...data } = input2;
     const updateData = { ...data };
     if (price !== void 0) updateData.price = String(price);
@@ -106130,7 +106446,36 @@ var appointmentRouter = createRouter({
     if (data.status === "checked_in") updateData.checkedInAt = /* @__PURE__ */ new Date();
     if (data.status === "completed") updateData.completedAt = /* @__PURE__ */ new Date();
     if (data.status === "cancelled") updateData.cancelledAt = /* @__PURE__ */ new Date();
-    const result = await updateAppointment(id, salonId, updateData);
+    const touchesSlot = appointmentDate !== void 0 || data.startTime !== void 0 || data.endTime !== void 0 || data.professionalId !== void 0 || data.status !== void 0 && data.status !== "cancelled" && data.status !== "no_show";
+    let result;
+    if (touchesSlot) {
+      result = await getDb().transaction(async (tx) => {
+        await lockSalonAgenda(tx, salonId);
+        const current = await lockAppointmentForUpdate(tx, id, salonId);
+        if (!current) return void 0;
+        const status = data.status ?? current.status;
+        const endTime = data.endTime ?? current.endTime;
+        const professionalId = data.professionalId ?? current.professionalId;
+        const inactive = (s) => s === "cancelled" || s === "no_show";
+        const movedSlot = appointmentDate !== void 0 && appointmentDate !== current.appointmentDate || data.startTime !== void 0 && data.startTime !== current.startTime || data.endTime !== void 0 && data.endTime !== current.endTime || data.professionalId !== void 0 && data.professionalId !== current.professionalId || inactive(current.status) && !inactive(status);
+        if (movedSlot && status !== "cancelled" && status !== "no_show" && endTime && professionalId) {
+          await assertSlotFree(tx, {
+            salonId,
+            professionalId,
+            date: appointmentDate ?? current.appointmentDate,
+            startTime: data.startTime ?? current.startTime,
+            endTime,
+            ignoreAppointmentId: id
+          });
+        }
+        const [row] = await tx.update(appointments).set(updateData).where(
+          and(eq(appointments.id, id), eq(appointments.salonId, salonId))
+        ).returning();
+        return row;
+      });
+    } else {
+      result = await updateAppointment(id, salonId, updateData);
+    }
     if (data.status === "completed") {
       try {
         await createFollowUpsFromAppointment(id, salonId);
@@ -106158,6 +106503,10 @@ var appointmentRouter = createRouter({
   conclude: authedQuery.input(external_exports.object({ id: external_exports.number(), salonId: external_exports.number() })).mutation(async ({ input: input2, ctx }) => {
     await assertSalonMember(ctx.user.id, input2.salonId);
     const { id, salonId } = input2;
+    const notInProgress = () => new TRPCError({
+      code: "BAD_REQUEST",
+      message: "S\xF3 \xE9 poss\xEDvel concluir um atendimento em andamento."
+    });
     const appt = await getAppointmentById(id, salonId);
     if (!appt) {
       throw new TRPCError({
@@ -106165,12 +106514,7 @@ var appointmentRouter = createRouter({
         message: "Agendamento n\xE3o encontrado."
       });
     }
-    if (appt.status !== "in_progress") {
-      throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "S\xF3 \xE9 poss\xEDvel concluir um atendimento em andamento."
-      });
-    }
+    if (appt.status !== "in_progress") throw notInProgress();
     const [salon, service, professional] = await Promise.all([
       getSalonById(salonId),
       getServiceById(appt.serviceId, salonId),
@@ -106196,17 +106540,32 @@ var appointmentRouter = createRouter({
       salon?.settings
     );
     const description = [service?.name, ...extras.map((e) => e.name)].filter(Boolean).join(" + ");
-    const record2 = await createFinancialRecord({
-      salonId,
-      appointmentId: appt.id,
-      clientId: appt.clientId,
-      professionalId: appt.professionalId,
-      type: "service",
-      description,
-      amount: amount.toFixed(2),
-      commissionAmount: commissionAmount.toFixed(2),
-      paymentMethod: defaultPaymentMethod,
-      recordDate: appt.appointmentDate
+    const { record: record2, result } = await getDb().transaction(async (tx) => {
+      const locked = await lockAppointmentForUpdate(tx, id, salonId);
+      if (!locked || locked.status !== "in_progress") throw notInProgress();
+      if (await hasServiceRecordForAppointment(tx, id)) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Este atendimento j\xE1 foi lan\xE7ado no financeiro."
+        });
+      }
+      const record3 = await createFinancialRecord(
+        {
+          salonId,
+          appointmentId: appt.id,
+          clientId: appt.clientId,
+          professionalId: appt.professionalId,
+          type: "service",
+          description,
+          amount: amount.toFixed(2),
+          commissionAmount: commissionAmount.toFixed(2),
+          paymentMethod: defaultPaymentMethod,
+          recordDate: appt.appointmentDate
+        },
+        tx
+      );
+      const [result2] = await tx.update(appointments).set({ status: "completed", completedAt: /* @__PURE__ */ new Date() }).where(and(eq(appointments.id, id), eq(appointments.salonId, salonId))).returning();
+      return { record: record3, result: result2 };
     });
     await auditAction(
       "create",
@@ -106217,10 +106576,6 @@ var appointmentRouter = createRouter({
       appt.clientId,
       { source: "auto-checkout", appointmentId: appt.id }
     );
-    const result = await updateAppointment(id, salonId, {
-      status: "completed",
-      completedAt: /* @__PURE__ */ new Date()
-    });
     try {
       await createFollowUpsFromAppointment(id, salonId);
     } catch (e) {
@@ -106244,6 +106599,7 @@ var appointmentRouter = createRouter({
 });
 
 // server/financial-router.ts
+init_connection2();
 var financialRouter = createRouter({
   list: authedQuery.input(
     external_exports.object({
@@ -106296,14 +106652,38 @@ var financialRouter = createRouter({
         message: "Selecione o cliente do registro."
       });
     }
+    await assertSameSalon(input2.salonId, {
+      appointmentId: input2.appointmentId,
+      clientId: input2.clientId,
+      professionalId: input2.professionalId
+    });
     const { salonId, amount, commissionAmount, recordDate, ...data } = input2;
-    const result = await createFinancialRecord({
+    let commission = commissionAmount ? String(commissionAmount) : null;
+    if (commission === null && data.type === "service" && data.professionalId) {
+      const pro = await getProfessionalById(data.professionalId, salonId);
+      commission = calcCommission(
+        Number(amount),
+        Number(pro?.commissionRate ?? 0)
+      ).toFixed(2);
+    }
+    const values2 = {
       salonId,
       ...data,
       amount: String(amount),
-      commissionAmount: commissionAmount ? String(commissionAmount) : "0.00",
+      commissionAmount: commission ?? "0.00",
       recordDate
-    });
+    };
+    const appointmentId = data.appointmentId;
+    const result = appointmentId && data.type === "service" ? await getDb().transaction(async (tx) => {
+      await lockAppointmentForUpdate(tx, appointmentId, salonId);
+      if (await hasServiceRecordForAppointment(tx, appointmentId)) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Este atendimento j\xE1 foi lan\xE7ado no financeiro."
+        });
+      }
+      return createFinancialRecord(values2, tx);
+    }) : await createFinancialRecord(values2);
     await auditAction(
       "create",
       "financial_record",
@@ -106329,6 +106709,9 @@ var financialRouter = createRouter({
     })
   ).mutation(async ({ input: input2, ctx }) => {
     await assertSalonAdmin(ctx.user.id, input2.salonId);
+    await assertSameSalon(input2.salonId, {
+      professionalId: input2.professionalId
+    });
     const { id, salonId, amount, commissionAmount, ...data } = input2;
     const result = await updateFinancialRecord(id, salonId, {
       ...data,
@@ -106366,11 +106749,11 @@ var financialRouter = createRouter({
 // server/communication-router.ts
 var communicationRouter = createRouter({
   listByClient: authedQuery.input(external_exports.object({ clientId: external_exports.number(), salonId: external_exports.number() })).query(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "communications");
     return getCommunicationsByClient(input2.clientId, input2.salonId);
   }),
   listBySalon: authedQuery.input(external_exports.object({ salonId: external_exports.number(), limit: external_exports.number().default(50) })).query(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "communications");
     return getCommunicationsBySalon(input2.salonId, input2.limit);
   }),
   create: authedQuery.input(
@@ -106393,7 +106776,11 @@ var communicationRouter = createRouter({
       status: external_exports.enum(["pending", "sent", "delivered", "read", "failed"]).default("sent")
     })
   ).mutation(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "communications");
+    await assertSameSalon(input2.salonId, {
+      clientId: input2.clientId,
+      appointmentId: input2.appointmentId
+    });
     const result = await createCommunication({
       ...input2,
       sentAt: input2.status === "sent" ? /* @__PURE__ */ new Date() : void 0
@@ -106410,7 +106797,7 @@ var communicationRouter = createRouter({
     return result;
   }),
   delete: authedQuery.input(external_exports.object({ id: external_exports.number(), salonId: external_exports.number() })).mutation(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSalonRole(ctx.user.id, input2.salonId, "communications");
     await deleteCommunication(input2.id, input2.salonId);
     await auditAction(
       "delete",
@@ -106442,6 +106829,7 @@ var consentRouter = createRouter({
     })
   ).mutation(async ({ input: input2, ctx }) => {
     await assertSalonAdmin(ctx.user.id, input2.salonId);
+    await assertSameSalon(input2.salonId, { serviceId: input2.serviceId });
     const result = await createConsentForm(input2);
     await auditAction(
       "create",
@@ -106545,6 +106933,10 @@ var consentRouter = createRouter({
         message: "Termo n\xE3o encontrado."
       });
     }
+    await assertSameSalon(input2.salonId, {
+      clientId: input2.clientId,
+      appointmentId: input2.appointmentId
+    });
     const result = await createConsentSignature(input2);
     await auditAction(
       "create",
@@ -106562,10 +106954,53 @@ var consentRouter = createRouter({
 // server/dashboard-router.ts
 var dashboardRouter = createRouter({
   metrics: authedQuery.input(external_exports.object({ salonId: external_exports.number(), month: external_exports.string() })).query(async ({ input: input2, ctx }) => {
-    await assertSalonMember(ctx.user.id, input2.salonId);
-    return getDashboardMetrics(input2.salonId, input2.month);
+    const role = await getSalonRoleOrThrow(ctx.user.id, input2.salonId);
+    const metrics2 = await getDashboardMetrics(input2.salonId, input2.month);
+    const canSeeFinancial = canAccess(role, "financial");
+    if (canSeeFinancial) return { ...metrics2, canSeeFinancial };
+    return {
+      ...metrics2,
+      canSeeFinancial,
+      monthlyRevenue: 0,
+      revenueGrowth: 0,
+      revenueByDay: []
+    };
   })
 });
+
+// server/public-router.ts
+init_drizzle_orm();
+init_schema2();
+init_connection2();
+
+// server/lib/push-endpoint.ts
+var ALLOWED_PUSH_HOST_SUFFIXES = [
+  "fcm.googleapis.com",
+  // Chrome, Edge (Android), Samsung, Opera
+  "android.googleapis.com",
+  // Chrome antigo
+  "push.services.mozilla.com",
+  // Firefox
+  "notify.windows.com",
+  // Edge (Windows)
+  "push.apple.com"
+  // Safari (macOS/iOS)
+];
+function isAllowedPushEndpoint(endpoint) {
+  let url2;
+  try {
+    url2 = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url2.protocol !== "https:") return false;
+  if (url2.username || url2.password) return false;
+  if (url2.port && url2.port !== "443") return false;
+  const host = url2.hostname.toLowerCase();
+  return ALLOWED_PUSH_HOST_SUFFIXES.some(
+    (suffix) => host === suffix || host.endsWith(`.${suffix}`)
+  );
+}
 
 // server/lib/push.ts
 var import_web_push = __toESM(require_src7(), 1);
@@ -106619,6 +107054,9 @@ async function sendPushNotification(endpoint, p256dh, auth, payload) {
   if (!configured) {
     throw new Error("VAPID n\xE3o configurado");
   }
+  if (!isAllowedPushEndpoint(endpoint)) {
+    throw new Error("Endere\xE7o de push n\xE3o permitido");
+  }
   await import_web_push.default.sendNotification(
     { endpoint, keys: { p256dh, auth } },
     JSON.stringify(payload)
@@ -106655,6 +107093,8 @@ async function notifySalon(salonId, payload) {
 }
 
 // server/public-router.ts
+var BOOKING_LOCK_NS = AGENDA_LOCK_NS;
+var MAX_ONLINE_BOOKINGS_PER_PHONE = 3;
 var phoneSchema = external_exports.string().regex(/^\(\d{2}\) \d{4,5}-\d{4}$/, {
   message: "Telefone inv\xE1lido. Use o formato (99) 99999-9999."
 });
@@ -106689,7 +107129,8 @@ var publicRouter = createRouter({
     };
   }),
   // Busca cliente já cadastrado pelo telefone (para preencher nome no
-  // agendamento online). Retorna apenas nome e id — dados mínimos.
+  // agendamento online). LGPD: devolve só o PRIMEIRO nome, sem id, para não
+  // permitir descobrir quem é o cliente testando telefones.
   findClientByPhone: publicQuery.input(external_exports.object({ slug: external_exports.string().min(2).max(100), phone: phoneSchema })).query(async ({ input: input2 }) => {
     const salon = await getSalonBySlug(input2.slug);
     if (!salon) {
@@ -106700,7 +107141,7 @@ var publicRouter = createRouter({
     }
     const client = await getClientByPhone(salon.id, input2.phone);
     if (!client) return null;
-    return { id: client.id, name: client.name };
+    return { name: client.name.trim().split(/\s+/)[0] };
   }),
   // Horários livres de um dia (grade de 30 em 30 min, menos os ocupados)
   availableSlots: publicQuery.input(
@@ -106756,7 +107197,10 @@ var publicRouter = createRouter({
     }).flatMap((a) => {
       if (!a.endTime) return [];
       return [
-        { start: floorToSlot(a.startTime, schedule.slotMinutes), end: a.endTime }
+        {
+          start: floorToSlot(a.startTime, schedule.slotMinutes),
+          end: a.endTime
+        }
       ];
     });
     let freeSlots;
@@ -106843,9 +107287,7 @@ var publicRouter = createRouter({
       });
     }
     const isoDay = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-    if (!schedule.workDays.includes(
-      (/* @__PURE__ */ new Date(`${input2.date}T12:00:00`)).getDay()
-    )) {
+    if (!schedule.workDays.includes((/* @__PURE__ */ new Date(`${input2.date}T12:00:00`)).getDay())) {
       throw new TRPCError({
         code: "BAD_REQUEST",
         message: "N\xE3o atendemos neste dia da semana. Escolha outra data."
@@ -106875,72 +107317,98 @@ var publicRouter = createRouter({
       });
     }
     const newEnd = addMinutes(input2.startTime, service.durationMinutes);
-    const dayAppointments = await getAppointmentsBySalon(
-      salon.id,
-      input2.date,
-      input2.date
-    );
-    let assignedProfessionalId = input2.professionalId ?? null;
-    if (input2.professionalId) {
-      const conflict = dayAppointments.find((a) => {
-        if (a.status === "cancelled" || a.status === "no_show" || !a.endTime)
-          return false;
-        if (a.professionalId !== input2.professionalId) return false;
-        return a.startTime < newEnd && a.endTime > input2.startTime;
-      });
-      if (conflict) {
-        throw new TRPCError({
-          code: "CONFLICT",
-          message: "Esse hor\xE1rio j\xE1 est\xE1 ocupado. Escolha outro hor\xE1rio."
-        });
-      }
-    } else if (professionals2.length > 0) {
-      const free = findFreeProfessional(
-        professionals2,
-        dayAppointments,
-        input2.startTime,
-        newEnd
+    const { client, appointment } = await getDb().transaction(async (tx) => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(${BOOKING_LOCK_NS}, ${salon.id})`
       );
-      if (!free) {
+      const dayAppointments = await getAppointmentsBySalon(
+        salon.id,
+        input2.date,
+        input2.date,
+        tx
+      );
+      let assignedProfessionalId = input2.professionalId ?? null;
+      if (input2.professionalId) {
+        const conflict = dayAppointments.find((a) => {
+          if (a.status === "cancelled" || a.status === "no_show" || !a.endTime)
+            return false;
+          if (a.professionalId !== input2.professionalId) return false;
+          return intervalsOverlap(a.startTime, a.endTime, input2.startTime, newEnd);
+        });
+        if (conflict) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Esse hor\xE1rio j\xE1 est\xE1 ocupado. Escolha outro hor\xE1rio."
+          });
+        }
+      } else if (professionals2.length > 0) {
+        const free = findFreeProfessional(
+          professionals2,
+          dayAppointments,
+          input2.startTime,
+          newEnd
+        );
+        if (!free) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Esse hor\xE1rio j\xE1 est\xE1 ocupado. Escolha outro hor\xE1rio."
+          });
+        }
+        assignedProfessionalId = free.id;
+      }
+      let client2 = await getClientByPhone(salon.id, input2.phone, tx);
+      if (client2) {
+        const today = isoDay(nowBR);
+        const [{ count }] = await tx.select({ count: sql`count(*)` }).from(appointments).where(
+          and(
+            eq(appointments.salonId, salon.id),
+            eq(appointments.clientId, client2.id),
+            eq(appointments.source, "online"),
+            inArray(appointments.status, ["scheduled", "confirmed"]),
+            sql`${appointments.appointmentDate} >= ${today}`
+          )
+        );
+        if (Number(count) >= MAX_ONLINE_BOOKINGS_PER_PHONE) {
+          throw new TRPCError({
+            code: "TOO_MANY_REQUESTS",
+            message: `Este telefone j\xE1 tem ${MAX_ONLINE_BOOKINGS_PER_PHONE} agendamentos marcados. Fale com o estabelecimento pelo WhatsApp para marcar mais.`
+          });
+        }
+      }
+      if (!client2) {
+        client2 = await createClient(
+          {
+            salonId: salon.id,
+            name: input2.name,
+            phone: input2.phone,
+            consentGiven: true,
+            consentGivenAt: /* @__PURE__ */ new Date()
+          },
+          tx
+        );
+      }
+      if (!client2) {
         throw new TRPCError({
-          code: "CONFLICT",
-          message: "Esse hor\xE1rio j\xE1 est\xE1 ocupado. Escolha outro hor\xE1rio."
+          code: "INTERNAL_SERVER_ERROR",
+          message: "N\xE3o foi poss\xEDvel registrar seu cadastro."
         });
       }
-      assignedProfessionalId = free.id;
-    }
-    let client = await getClientByPhone(salon.id, input2.phone);
-    if (!client) {
-      client = await createClient({
-        salonId: salon.id,
-        name: input2.name,
-        phone: input2.phone,
-        consentGiven: true,
-        consentGivenAt: /* @__PURE__ */ new Date()
-      });
-    } else if (!client.consentGiven) {
-      client = await updateClient(client.id, salon.id, {
-        consentGiven: true,
-        consentGivenAt: /* @__PURE__ */ new Date()
-      });
-    }
-    if (!client) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "N\xE3o foi poss\xEDvel registrar seu cadastro."
-      });
-    }
-    const appointment = await createAppointment({
-      salonId: salon.id,
-      clientId: client.id,
-      serviceId: service.id,
-      professionalId: assignedProfessionalId,
-      appointmentDate: input2.date,
-      startTime: input2.startTime,
-      endTime: addMinutes(input2.startTime, service.durationMinutes),
-      notes: input2.notes ?? null,
-      source: "online",
-      status: "scheduled"
+      const appointment2 = await createAppointment(
+        {
+          salonId: salon.id,
+          clientId: client2.id,
+          serviceId: service.id,
+          professionalId: assignedProfessionalId,
+          appointmentDate: input2.date,
+          startTime: input2.startTime,
+          endTime: addMinutes(input2.startTime, service.durationMinutes),
+          notes: input2.notes ?? null,
+          source: "online",
+          status: "scheduled"
+        },
+        tx
+      );
+      return { client: client2, appointment: appointment2 };
     });
     await auditAction(
       "create",
@@ -106953,10 +107421,9 @@ var publicRouter = createRouter({
     );
     try {
       const startTimeFormatted = input2.startTime.slice(0, 5);
-      const dateFormatted = (/* @__PURE__ */ new Date(`${input2.date}T12:00:00`)).toLocaleDateString(
-        "pt-BR",
-        { day: "2-digit", month: "2-digit" }
-      );
+      const dateFormatted = (/* @__PURE__ */ new Date(
+        `${input2.date}T12:00:00`
+      )).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
       await notifySalon(salon.id, {
         title: "Novo agendamento online",
         body: `${input2.name} marcou ${service.name} para ${dateFormatted} \xE0s ${startTimeFormatted}.`,
@@ -107211,6 +107678,9 @@ var commissionRouter = createRouter({
     })
   ).mutation(async ({ input: input2, ctx }) => {
     await assertSalonAdmin(ctx.user.id, input2.salonId);
+    await assertSameSalon(input2.salonId, {
+      professionalId: input2.professionalId
+    });
     const { salonId, amount, ...data } = input2;
     const result = await createProfessionalPayment({
       salonId,
@@ -107259,6 +107729,9 @@ var followupRouter = createRouter({
     })
   ).mutation(async ({ input: input2, ctx }) => {
     await assertSalonMember(ctx.user.id, input2.salonId);
+    await assertSameSalon(input2.salonId, {
+      appointmentId: input2.appointmentId
+    });
     await markFollowUpScheduled(input2.id, input2.salonId, input2.appointmentId);
     await auditAction(
       "update",
@@ -107546,7 +108019,7 @@ var productRouter = createRouter({
 });
 
 // server/team-router.ts
-import crypto5 from "node:crypto";
+import crypto6 from "node:crypto";
 init_drizzle_orm();
 init_connection2();
 init_schema2();
@@ -107661,7 +108134,7 @@ var teamRouter = createRouter({
         eq(salonInvites.status, "pending")
       )
     });
-    const token = crypto5.randomUUID();
+    const token = crypto6.randomUUID();
     let inviteId;
     if (pending) {
       await db.update(salonInvites).set({
@@ -107816,44 +108289,36 @@ var teamRouter = createRouter({
 });
 
 // server/invite-router.ts
-var cookie2 = __toESM(require_dist2(), 1);
 init_drizzle_orm();
 init_connection2();
 init_schema2();
-async function setSessionCookie(ctx, userId, email3) {
-  const token = await signToken({ userId, email: email3 });
-  const cookieOpts = getSessionCookieOptions(ctx.req.headers);
-  ctx.resHeaders.append(
-    "Set-Cookie",
-    cookie2.serialize(Session.cookieName, token, {
-      httpOnly: cookieOpts.httpOnly,
-      path: cookieOpts.path,
-      sameSite: cookieOpts.sameSite?.toLowerCase(),
-      secure: cookieOpts.secure,
-      maxAge: 7 * 24 * 60 * 60
-      // 7 dias
-    })
-  );
-}
 var inviteRouter = createRouter({
-  getInvite: publicQuery.input(external_exports.object({ token: external_exports.string().min(10) })).query(async ({ input: input2 }) => {
+  getInvite: publicQuery.input(external_exports.object({ token: external_exports.uuid() })).query(async ({ input: input2 }) => {
     const invite = await getDb().query.salonInvites.findFirst({
       where: eq(salonInvites.token, input2.token)
     });
     if (!invite || invite.status !== "pending" || invite.expiresAt < /* @__PURE__ */ new Date()) {
       return null;
     }
-    const salon = await getDb().query.salons.findFirst({
+    const db = getDb();
+    const salon = await db.query.salons.findFirst({
       where: eq(salons.id, invite.salonId),
       columns: { name: true }
     });
-    return { email: invite.email, role: invite.role, salonName: salon?.name ?? "" };
+    const [account] = await db.select({ id: localUsers.id }).from(localUsers).where(eq(localUsers.email, invite.email)).limit(1);
+    return {
+      email: invite.email,
+      role: invite.role,
+      salonName: salon?.name ?? "",
+      // Quem já tem conta confirma com a senha atual (não cria outra)
+      hasAccount: Boolean(account)
+    };
   }),
   acceptInvite: publicQuery.input(
     external_exports.object({
-      token: external_exports.string().min(10),
-      name: external_exports.string().min(2).max(255),
-      password: external_exports.string().min(8)
+      token: external_exports.uuid(),
+      name: external_exports.string().min(2).max(255).optional(),
+      password: external_exports.string().min(1).max(200)
     })
   ).mutation(async ({ ctx, input: input2 }) => {
     const db = getDb();
@@ -107872,24 +108337,68 @@ var inviteRouter = createRouter({
         message: "Este convite expirou. Pe\xE7a um novo convite ao respons\xE1vel."
       });
     }
-    const name = capitalizeWords(input2.name);
-    const passwordHash = await bcryptjs_default.hash(input2.password, 12);
-    let [user] = await db.select().from(localUsers).where(eq(localUsers.email, invite.email)).limit(1);
-    if (user) {
-      await db.update(localUsers).set({
-        name: user.name ?? name,
-        passwordHash,
-        lastSignInAt: /* @__PURE__ */ new Date()
-      }).where(eq(localUsers.id, user.id));
+    const [existing] = await db.select().from(localUsers).where(eq(localUsers.email, invite.email)).limit(1);
+    let newAccount = null;
+    if (existing) {
+      const sameSession = ctx.user?.id === existing.id;
+      const validPassword = sameSession || await bcryptjs_default.compare(input2.password, existing.passwordHash);
+      if (!validPassword) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "Senha incorreta. Use a senha que voc\xEA j\xE1 usa para entrar no StudioFlow."
+        });
+      }
     } else {
-      const [created] = await db.insert(localUsers).values({ email: invite.email, name, passwordHash }).returning();
-      user = created;
+      if (!input2.name) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Informe seu nome."
+        });
+      }
+      if (input2.password.length < 8) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "A senha deve ter pelo menos 8 caracteres."
+        });
+      }
+      newAccount = {
+        name: capitalizeWords(input2.name),
+        passwordHash: await bcryptjs_default.hash(input2.password, 12)
+      };
     }
-    await db.insert(salonUsers).values({ salonId: invite.salonId, userId: user.id, role: invite.role }).onConflictDoUpdate({
-      target: salonUsers.userId,
-      set: { salonId: invite.salonId, role: invite.role, isActive: true }
+    const user = await db.transaction(async (tx) => {
+      const claimed = await tx.update(salonInvites).set({ status: "accepted" }).where(
+        and(
+          eq(salonInvites.id, invite.id),
+          eq(salonInvites.status, "pending")
+        )
+      ).returning({ id: salonInvites.id });
+      if (claimed.length === 0) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Convite inv\xE1lido ou j\xE1 utilizado."
+        });
+      }
+      let account = existing;
+      if (account) {
+        await tx.update(localUsers).set({ lastSignInAt: /* @__PURE__ */ new Date() }).where(eq(localUsers.id, account.id));
+      } else if (newAccount) {
+        [account] = await tx.insert(localUsers).values({ email: invite.email, ...newAccount }).returning();
+      }
+      const attached = await attachUserToSalon(
+        tx,
+        invite.salonId,
+        account.id,
+        invite.role
+      );
+      if (!attached) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Esta conta j\xE1 faz parte de outro estabelecimento. Pe\xE7a para ser removido(a) de l\xE1 antes de aceitar."
+        });
+      }
+      return account;
     });
-    await db.update(salonInvites).set({ status: "accepted" }).where(eq(salonInvites.id, invite.id));
     await auditAction(
       "create",
       "salon_user",
@@ -107899,7 +108408,14 @@ var inviteRouter = createRouter({
       void 0,
       { role: invite.role, via: "invite" }
     );
-    await setSessionCookie(ctx, user.id, user.email);
+    setSessionCookie(
+      ctx,
+      await signToken({
+        userId: user.id,
+        email: user.email,
+        passwordHash: user.passwordHash
+      })
+    );
     return {
       success: true,
       user: { id: user.id, email: user.email, name: user.name },
@@ -107923,9 +108439,9 @@ var pushRouter = createRouter({
   subscribe: authedQuery.input(
     external_exports.object({
       salonId: external_exports.number(),
-      endpoint: external_exports.string().url(),
-      p256dh: external_exports.string().min(1),
-      auth: external_exports.string().min(1)
+      endpoint: external_exports.string().max(1e3).refine(isAllowedPushEndpoint, "Endere\xE7o de notifica\xE7\xE3o inv\xE1lido."),
+      p256dh: external_exports.string().min(1).max(200),
+      auth: external_exports.string().min(1).max(100)
     })
   ).mutation(async ({ input: input2, ctx }) => {
     await assertSalonMember(ctx.user.id, input2.salonId);
@@ -107986,6 +108502,41 @@ async function createContext(opts) {
 // server/boot.ts
 init_env();
 init_connection2();
+
+// contracts/sensitive-procedures.ts
+var SENSITIVE_PROCEDURES = [
+  "localAuth.login",
+  "localAuth.register",
+  "localAuth.requestPasswordReset",
+  "localAuth.resetPassword",
+  "localAuth.changePassword",
+  "invite.acceptInvite",
+  "public.findClientByPhone",
+  "public.book"
+];
+function isSensitiveProcedure(path2) {
+  return SENSITIVE_PROCEDURES.includes(path2);
+}
+
+// server/lib/batch-guard.ts
+function proceduresFromPath(pathname) {
+  const marker = "/api/trpc/";
+  const idx = pathname.indexOf(marker);
+  if (idx === -1) return [];
+  const rest = pathname.slice(idx + marker.length);
+  let decoded = rest;
+  try {
+    decoded = decodeURIComponent(rest);
+  } catch {
+  }
+  return decoded.split(",").map((p) => p.trim()).filter(Boolean);
+}
+function isAbusiveBatch(pathname) {
+  const procs = proceduresFromPath(pathname);
+  return procs.length > 1 && procs.some(isSensitiveProcedure);
+}
+
+// server/boot.ts
 if (env.isProduction && process.env.SENTRY_DSN) {
   init2({
     dsn: process.env.SENTRY_DSN,
@@ -108014,41 +108565,53 @@ app.use(
     credentials: true
   })
 );
-app.use(bodyLimit({ maxSize: 50 * 1024 * 1024 }));
+app.use(bodyLimit({ maxSize: 2 * 1024 * 1024 }));
+var clientIp = (c) => (c.req.header("x-forwarded-for") || "").split(",")[0].trim() || c.req.header("x-real-ip") || "unknown";
 var ipLimiter = rateLimiter({
   windowMs: 60 * 1e3,
   // 1 minuto
   limit: 100,
   standardHeaders: "draft-6",
-  keyGenerator: (c) => c.req.header("x-forwarded-for") || c.req.header("x-real-ip") || "unknown"
+  keyGenerator: clientIp
 });
-var tooManyRequests = (c) => c.json(
-  [
-    {
-      error: {
-        json: {
-          message: "Muitas tentativas. Aguarde 1 minuto e tente novamente.",
-          code: -32e3,
-          data: { code: "TOO_MANY_REQUESTS", httpStatus: 429 }
-        }
-      },
-      ok: false
+var trpcError = (c, message3, code, httpStatus) => {
+  const item = {
+    error: {
+      json: { message: message3, code: -32e3, data: { code, httpStatus } }
     }
-  ],
+  };
+  return c.json(c.req.query("batch") ? [item] : item, httpStatus);
+};
+var tooManyRequests = (c) => trpcError(
+  c,
+  "Muitas tentativas. Aguarde 1 minuto e tente novamente.",
+  "TOO_MANY_REQUESTS",
   429
 );
-var authLimiter = rateLimiter({
+var strictLimiter = (limit = 20) => rateLimiter({
   windowMs: 60 * 1e3,
-  limit: 20,
+  limit,
   standardHeaders: "draft-6",
   handler: tooManyRequests,
-  keyGenerator: (c) => {
-    const auth = c.req.header("authorization") || "";
-    return auth.slice(0, 50) || c.req.header("x-forwarded-for") || "unknown";
+  // Chave = IP. Nunca o header Authorization (controlado por quem ataca).
+  keyGenerator: clientIp
+});
+app.use("/api/trpc/*", async (c, next) => {
+  if (isAbusiveBatch(new URL(c.req.url).pathname)) {
+    return trpcError(
+      c,
+      "Requisi\xE7\xE3o inv\xE1lida. Envie uma tentativa por vez.",
+      "BAD_REQUEST",
+      400
+    );
   }
+  await next();
 });
 app.use("/api/trpc/*", ipLimiter);
-app.use("/api/trpc/localAuth.*", authLimiter);
+app.use("/api/trpc/localAuth.*", strictLimiter());
+app.use("/api/trpc/invite.acceptInvite", strictLimiter());
+app.use("/api/trpc/public.findClientByPhone", strictLimiter());
+app.use("/api/trpc/public.book", strictLimiter(5));
 app.get("/health", async (c) => {
   try {
     const db = getDb();
@@ -108115,7 +108678,7 @@ app.get("/api/pwa-manifest", (c) => {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    theme_color: theme ? theme.palette.primary : "#2563eb",
+    theme_color: theme ? theme.palette.primary : "#eeb014",
     background_color: "#141210",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

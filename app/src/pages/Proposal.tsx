@@ -160,15 +160,15 @@ export default function Proposal() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="brand-page min-h-screen bg-slate-50">
       {/* Header */}
       <header className="bg-white border-b">
-        <div className="max-w-5xl mx-auto px-6 py-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between gap-3">
+          <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3 shrink-0">
             <img
               src="/brand/logo.png"
               alt="StudioFlow"
-              className="h-12 w-auto"
+              className="h-8 w-auto sm:h-12"
               draggable={false}
             />
             <div>

@@ -117,6 +117,7 @@ export default function AppearanceCard() {
                 key={theme.id}
                 type="button"
                 onClick={() => setThemeId(theme.id)}
+                aria-pressed={selected}
                 className={`flex flex-col items-center gap-2 rounded-lg border p-3 transition-colors ${
                   selected
                     ? "border-primary bg-primary/5 ring-2 ring-primary/30"

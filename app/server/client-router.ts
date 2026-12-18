@@ -11,7 +11,7 @@ import {
   invalidateClientSegments,
 } from "./queries/salon";
 import { auditAction } from "./lib/audit";
-import { assertSalonMember } from "./lib/tenant";
+import { assertSalonMember, assertSalonRole } from "./lib/tenant";
 import { capitalizeWords } from "./lib/format";
 
 export const customerRouter = createRouter({
@@ -27,14 +27,14 @@ export const customerRouter = createRouter({
   byId: authedQuery
     .input(z.object({ id: z.number(), salonId: z.number() }))
     .query(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "clients");
       return getClientById(input.id, input.salonId);
     }),
 
   search: authedQuery
     .input(z.object({ salonId: z.number(), query: z.string() }))
     .query(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "clients");
       return searchClients(input.salonId, input.query);
     }),
 
@@ -96,7 +96,7 @@ export const customerRouter = createRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "clients");
       const { id, salonId, birthDate, segmentManual, consentGiven, ...data } =
         input;
       const result = await updateClient(id, salonId, {
@@ -128,7 +128,7 @@ export const customerRouter = createRouter({
   delete: authedQuery
     .input(z.object({ id: z.number(), salonId: z.number() }))
     .mutation(async ({ input, ctx }) => {
-      await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSalonRole(ctx.user.id, input.salonId, "clients");
       await deleteClient(input.id, input.salonId);
       invalidateClientSegments(input.salonId);
       await auditAction(

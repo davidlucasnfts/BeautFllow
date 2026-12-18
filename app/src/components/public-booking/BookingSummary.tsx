@@ -1,4 +1,5 @@
 import { CalendarCheck, Clock, Scissors, User } from "lucide-react";
+import { inkOn } from "@contracts/segment-palettes";
 
 export type BookingSummaryProps = {
   serviceName: string;
@@ -47,7 +48,7 @@ export default function BookingSummary({
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
             style={{ backgroundColor: `${primaryColor}20` }}
           >
-            <Scissors className="h-4 w-4" style={{ color: primaryColor }} />
+            <Scissors className="h-4 w-4" style={{ color: inkOn(primaryColor) }} />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-medium text-slate-800 truncate">{serviceName}</p>
@@ -66,7 +67,7 @@ export default function BookingSummary({
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
             style={{ backgroundColor: `${primaryColor}20` }}
           >
-            <CalendarCheck className="h-4 w-4" style={{ color: primaryColor }} />
+            <CalendarCheck className="h-4 w-4" style={{ color: inkOn(primaryColor) }} />
           </div>
           <div>
             <p className="text-sm font-medium text-slate-800 capitalize">{dateLabel}</p>
@@ -85,7 +86,7 @@ export default function BookingSummary({
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
             style={{ backgroundColor: `${primaryColor}20` }}
           >
-            <User className="h-4 w-4" style={{ color: primaryColor }} />
+            <User className="h-4 w-4" style={{ color: inkOn(primaryColor) }} />
           </div>
           <div>
             <p className="text-sm font-medium text-slate-800">{clientName}</p>

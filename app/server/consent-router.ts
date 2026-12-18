@@ -13,7 +13,7 @@ import {
   getConsentSignaturesByClient,
 } from "./queries/salon";
 import { auditAction } from "./lib/audit";
-import { assertSalonAdmin } from "./lib/tenant";
+import { assertSalonAdmin, assertSameSalon } from "./lib/tenant";
 
 export const consentRouter = createRouter({
   list: authedQuery
@@ -41,6 +41,7 @@ export const consentRouter = createRouter({
     )
     .mutation(async ({ input, ctx }) => {
       await assertSalonAdmin(ctx.user.id, input.salonId);
+      await assertSameSalon(input.salonId, { serviceId: input.serviceId });
       const result = await createConsentForm(input);
       await auditAction(
         "create",
@@ -163,6 +164,10 @@ export const consentRouter = createRouter({
           message: "Termo não encontrado.",
         });
       }
+      await assertSameSalon(input.salonId, {
+        clientId: input.clientId,
+        appointmentId: input.appointmentId,
+      });
       const result = await createConsentSignature(input);
       await auditAction(
         "create",

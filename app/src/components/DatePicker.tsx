@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+// locale do DayPicker: date-fns pt-BR + textos para leitor de tela em português
+import { ptBR } from "react-day-picker/locale";
 import { CalendarIcon, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -13,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { isoToDateBR } from "@/lib/input-masks";
 
 interface DatePickerProps {
+  /** liga o botão ao <Label htmlFor> (leitor de tela) */
+  id?: string;
   /** Data em ISO (yyyy-mm-dd) ou "" */
   value: string;
   onChange: (iso: string) => void;
@@ -50,6 +53,7 @@ export default function DatePicker({
   toDate,
   minDate,
   className,
+  id,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
   const selected = value ? new Date(`${value}T00:00:00`) : undefined;
@@ -64,6 +68,7 @@ export default function DatePicker({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
           variant="outline"
           disabled={disabled}
@@ -114,7 +119,8 @@ export default function DatePicker({
             formatMonthDropdown: date =>
               date.toLocaleString("pt-BR", { month: "short" }),
           }}
-          initialFocus
+          // abre com o foco no dia (selecionado ou hoje) — teclado: setas + Enter
+          autoFocus
         />
       </PopoverContent>
     </Popover>

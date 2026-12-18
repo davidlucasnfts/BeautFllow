@@ -1,4 +1,5 @@
 import { MapPin, Phone } from "lucide-react";
+import { inkOn } from "@contracts/segment-palettes";
 
 type SalonHeaderInfo = {
   name: string;
@@ -24,7 +25,7 @@ export default function PublicBookingHeader({
     <header className="text-center space-y-2">
       <h1
         className="text-2xl font-bold tracking-tight"
-        style={{ color: primaryColor }}
+        style={{ color: inkOn(primaryColor) }}
       >
         {salon.name}
       </h1>

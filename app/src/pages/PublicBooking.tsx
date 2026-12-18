@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import {
   getTheme,
   getSegmentPalette,
+  readableTextOn,
 } from "@contracts/segment-palettes";
 import type { SalonSegment } from "@contracts/segment-labels";
 import {
@@ -170,6 +171,17 @@ export default function PublicBooking() {
   // segmento quando ausente (defaultThemeForSegment no public-router)
   const palette =
     getTheme(data?.salon.theme ?? "")?.palette ?? getSegmentPalette(segment);
+  // texto sobre a cor do tema: branco ou escuro, o que ler melhor (WCAG AA)
+  const onPrimary = readableTextOn(palette.primary);
+
+  // A barra fixa "Agendar" (celular) não pode cobrir o campo em foco
+  // (WCAG 2.4.11): o navegador rola deixando essa folga embaixo.
+  useEffect(() => {
+    document.documentElement.style.scrollPaddingBottom = "7rem";
+    return () => {
+      document.documentElement.style.scrollPaddingBottom = "";
+    };
+  }, []);
 
   function handleSubmit() {
     if (!data) return;
@@ -289,15 +301,15 @@ export default function PublicBooking() {
               <section className="space-y-4">
                 <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                   <span
-                    className="flex h-6 w-6 items-center justify-center rounded-full text-white text-sm font-bold"
-                    style={{ backgroundColor: palette.primary }}
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold"
+                    style={{ backgroundColor: palette.primary, color: onPrimary }}
                   >
                     1
                   </span>
                   Qual serviço?
                 </p>
                 <div className="grid gap-2">
-                  <Label className="font-semibold text-slate-700">Serviço *</Label>
+                  <Label htmlFor="pb-service" className="font-semibold text-slate-700">Serviço *</Label>
                   <Select
                     value={serviceId}
                     onValueChange={v => {
@@ -305,7 +317,7 @@ export default function PublicBooking() {
                       setStartTime("");
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="pb-service">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>
@@ -320,7 +332,7 @@ export default function PublicBooking() {
 
                 {data.professionals.length > 0 && (
                   <div className="grid gap-2">
-                    <Label className="font-semibold text-slate-700">Profissional (opcional)</Label>
+                    <Label htmlFor="pb-prof" className="font-semibold text-slate-700">Profissional (opcional)</Label>
                     <Select
                       value={professionalId}
                       onValueChange={v => {
@@ -328,7 +340,7 @@ export default function PublicBooking() {
                         setStartTime("");
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="pb-prof">
                         <SelectValue placeholder="Sem preferência" />
                       </SelectTrigger>
                       <SelectContent>
@@ -346,8 +358,8 @@ export default function PublicBooking() {
               <section className="space-y-4">
                 <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                   <span
-                    className="flex h-6 w-6 items-center justify-center rounded-full text-white text-sm font-bold"
-                    style={{ backgroundColor: palette.primary }}
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold"
+                    style={{ backgroundColor: palette.primary, color: onPrimary }}
                   >
                     2
                   </span>
@@ -372,16 +384,20 @@ export default function PublicBooking() {
               <section className="space-y-4">
                 <p className="text-sm font-semibold text-slate-700 flex items-center gap-2">
                   <span
-                    className="flex h-6 w-6 items-center justify-center rounded-full text-white text-sm font-bold"
-                    style={{ backgroundColor: palette.primary }}
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-sm font-bold"
+                    style={{ backgroundColor: palette.primary, color: onPrimary }}
                   >
                     3
                   </span>
                   Seus dados
                 </p>
                 <div className="grid gap-2">
-                  <Label className="font-semibold text-slate-700">Seu WhatsApp *</Label>
+                  <Label htmlFor="pb-phone" className="font-semibold text-slate-700">Seu WhatsApp *</Label>
                   <Input
+                    id="pb-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    aria-required="true"
                     value={phone}
                     onChange={e => {
                       const masked = maskPhoneBR(e.target.value);
@@ -402,8 +418,11 @@ export default function PublicBooking() {
                 </div>
 
                 <div className="grid gap-2">
-                  <Label className="font-semibold text-slate-700">Seu nome *</Label>
+                  <Label htmlFor="pb-name" className="font-semibold text-slate-700">Seu nome *</Label>
                   <Input
+                    id="pb-name"
+                    autoComplete="name"
+                    aria-required="true"
                     value={name}
                     onChange={e => {
                       setName(onlyText(e.target.value));
@@ -442,7 +461,7 @@ export default function PublicBooking() {
                 onCheckedChange={setLgpdAccepted}
               />
 
-              <p className="text-xs text-slate-400 text-center flex items-center justify-center gap-1">
+              <p className="text-xs text-slate-500 text-center flex items-center justify-center gap-1">
                 <Clock className="h-3 w-3" />
                 O salão confirma seu horário pelo WhatsApp
               </p>
@@ -450,7 +469,7 @@ export default function PublicBooking() {
           )}
         </div>
 
-        <footer className="text-center text-xs text-slate-400">
+        <footer className="text-center text-xs text-slate-500">
           Agendamento online por StudioFlow
         </footer>
       </div>
@@ -458,8 +477,8 @@ export default function PublicBooking() {
       {data.services.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 border-t border-slate-200 bg-white p-4 md:hidden">
           <Button
-            className="w-full text-white h-12 text-base"
-            style={{ backgroundColor: palette.primary }}
+            className="w-full h-12 text-base"
+            style={{ backgroundColor: palette.primary, color: onPrimary }}
             onClick={handleSubmit}
             disabled={bookMutation.isPending || !lgpdAccepted}
           >
@@ -473,8 +492,8 @@ export default function PublicBooking() {
         {data.services.length > 0 && (
           <div className="mx-auto max-w-md">
             <Button
-              className="w-full text-white h-12 text-base"
-              style={{ backgroundColor: palette.primary }}
+              className="w-full h-12 text-base"
+              style={{ backgroundColor: palette.primary, color: onPrimary }}
               onClick={handleSubmit}
               disabled={bookMutation.isPending || !lgpdAccepted}
             >

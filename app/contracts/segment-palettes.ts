@@ -40,6 +40,71 @@ function hexToHsl(hex: string): string {
   return `${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 }
 
+// ---------------------------------------------------------------------------
+// Contraste (WCAG 2.2 AA). As cores do tema não mudam: só o TEXTO sobre elas
+// é escolhido entre branco e um tom escuro, o que ler melhor.
+// ---------------------------------------------------------------------------
+
+const DARK_INK = "#1C1917";
+const WHITE = "#FFFFFF";
+
+function relativeLuminance(hex: string): number {
+  const n = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map(i => {
+    const v = parseInt(n.substring(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Razão de contraste WCAG entre duas cores hex (1 a 21) */
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort(
+    (x, y) => y - x
+  );
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Cor de texto mais legível sobre o fundo: branco ou tom escuro */
+export function readableTextOn(background: string): string {
+  return contrastRatio(WHITE, background) >= contrastRatio(DARK_INK, background)
+    ? WHITE
+    : DARK_INK;
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(c * 255)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+/**
+ * Versão da cor para TEXTO sobre fundo claro: mesmo tom, escurecido até ler
+ * bem (≥ 4,5:1 sobre #FAFAFA). Fundos e botões continuam com a cor original.
+ */
+export function inkOn(color: string): string {
+  const [h, s, l] = hexToHsl(color)
+    .replace(/%/g, "")
+    .split(" ")
+    .map(Number);
+  for (let light = l; light >= 0; light -= 2) {
+    const candidate = hslToHex(h, s, light);
+    if (contrastRatio(candidate, "#FAFAFA") >= 4.5) return candidate;
+  }
+  return DARK_INK;
+}
+
+/** Anel de foco: a primária, se aparecer sobre o branco (≥ 3:1); senão escuro */
+export function focusRingColor(primary: string): string {
+  return contrastRatio(primary, WHITE) >= 3 ? primary : DARK_INK;
+}
+
 function buildPalette(
   primary: string,
   secondary: string,
@@ -162,9 +227,11 @@ export const themes: Record<string, SegmentTheme> = {
     segment: "aesthetic_clinic",
     name: "Luxo",
     palette: buildPalette(
-      "#8B5CF6",
-      "#D4AF37",
+      // violeta profundo (era #8B5CF6, branco 4,23:1 — ilegível). Não usar
+      // #7C3AED: é a primária do "Sofisticado" e os dois ficariam iguais.
       "#6D28D9",
+      "#D4AF37",
+      "#4C1D95",
       "#F8FAFC",
       "#0F172A"
     ),
@@ -187,18 +254,19 @@ export function defaultThemeForSegment(segment: SalonSegment): SegmentTheme {
 /** Variáveis CSS (--primary etc.) de um tema, com fallback para o padrão */
 export function getThemeCssVars(themeId: string): Record<string, string> {
   const theme = themes[themeId] ?? defaultThemeForSegment("beauty_salon");
-  const { segment, palette } = theme;
+  const { palette } = theme;
+  // texto sobre cada cor escolhido pelo contraste (antes era fixo por
+  // segmento e falhava em 6 dos 9 temas — ex.: branco sobre lilás 1,85:1)
   return {
     "--primary": palette.primaryHsl,
-    "--primary-foreground":
-      segment === "beauty_salon" ? "340 30% 15%" : "0 0% 100%",
+    "--primary-foreground": hexToHsl(readableTextOn(palette.primary)),
     "--secondary": palette.secondaryHsl,
-    "--secondary-foreground":
-      segment === "barbershop" ? "46 30% 15%" : "0 0% 100%",
+    "--secondary-foreground": hexToHsl(readableTextOn(palette.secondary)),
     "--accent": palette.accentHsl,
-    "--accent-foreground":
-      segment === "beauty_salon" ? "340 30% 15%" : "0 0% 100%",
-    "--ring": palette.primaryHsl,
+    "--accent-foreground": hexToHsl(readableTextOn(palette.accent)),
+    "--ring": hexToHsl(focusRingColor(palette.primary)),
+    // texto na cor do tema (text-primary): tom escurecido p/ contraste AA
+    "--primary-ink": hexToHsl(inkOn(palette.primary)),
   };
 }
 

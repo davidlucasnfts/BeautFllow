@@ -156,6 +156,10 @@ David Lucas é analista de sistemas (não desenvolvedor) que usa o Kimi Code com
 | 017 | Investigar "Failed query" intermitente no código/DB quando a causa era o dev server do usuário rodando há dias com pool de conexões mortas | 18/10/2026 | Erro intermitente de query → testar via HTTP no processo real primeiro; após mudança em `server/`, avisar David pra **reiniciar o `npm run dev`** (HMR não reseta pool de conexão) |
 | 018 | Assumir que "Failed query" intermitente era só conexão — a causa real era `commissionAmount` com vírgula ("0,00") não convertida no submit de edição | 18/10/2026 | Ler a lista de `params` do erro do drizzle contando os valores: vírgula dentro de um valor BR aparece como separador e "cria" params a mais — isso denuncia valor monetário não convertido. Todo campo com `maskMoneyBR` DEVE ter `moneyBRToDot` no submit (conferir todos, não só o principal) |
 | 019 | Desmontar Select/Combobox (Radix) no instante em que o dropdown estava aberto (trocar campo por mini-form no mesmo lugar) — o portal ficava órfão na tela ("drop fixo"), cobria os botões e quebrava o layout no mobile | 21/10/2026 | Campos de seleção ficam SEMPRE montados; o mini-form de cadastro rápido aparece em largura total abaixo do campo, com estado único (só um aberto por vez). Padrão em `AppointmentDialog.tsx` |
+| 020 | Comparar horário do banco ("12:00:00") com horário da tela ("12:00") como texto — o link público recusava o horário logo após cada atendimento | 14/12/2026 | Horário SEMPRE normalizado para HH:MM antes de comparar (`intervalsOverlap` faz isso); teste cobrindo formato com segundos |
+| 021 | Ação de dinheiro sem trava (concluir 2x gerava 2 lançamentos no financeiro) | 14/12/2026 | Toda ação que grava financeiro roda em transação com `SELECT … FOR UPDATE` + checagem de duplicidade antes de inserir |
+| 022 | Ajustar cor de tema sem comparar com os outros temas (Luxo ficou igual ao Sofisticado) | 18/12/2026 | Ao mudar cor de tema, conferir contraste (teste `segment-palettes.test.ts`) E que nenhuma outra paleta usa a mesma cor |
+| 023 | Esconder controle no mobile e sumir junto no desktop (visão Dia sem setas de troca de dia) | 18/12/2026 | Ao esconder algo por breakpoint, testar as 2 larguras (375 e 1440) antes de dar como pronto |
 
 ### Checklist Obrigatório (executar antes de QUALQUER ação)
 
@@ -273,7 +277,7 @@ Toda tela com visão Dia/Semana/Mês (Agendamento, Financeiro, e futuras) usa a 
 - **Grupo direita:** filtros contextuais (busca, select de serviço) + ação primária (+ Novo)
 - **Mobile:** visão + ação na 1ª linha, navegação centralizada na 2ª, filtros embaixo
 - Seletor de período "real" (componente compartilhado `app/src/components/PeriodNavigator.tsx`): Dia abre grade de dias, Semana abre lista de semanas, Mês abre grade de 12 meses (estilo iOS) — usado no Agendamento e no Financeiro
-- Referências: mockups `docs/mockups/financeiro-seletor-periodo.html` e `docs/mockups/financeiro-barra-desktop.html`
+- Referências: mockups `docs/mockups/_implementados/financeiro-seletor-periodo.html` e `docs/mockups/_implementados/financeiro-barra-desktop.html`
 
 ### Botões de Ação — REGRAS OBRIGATÓRIAS
 

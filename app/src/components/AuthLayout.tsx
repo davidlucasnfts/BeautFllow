@@ -370,7 +370,7 @@ function AuthLayoutContent({
                 <img
                   src="/brand/logo.png"
                   alt="StudioFlow"
-                  className="h-9 w-auto shrink-0"
+                  className="h-8 w-auto min-w-0 object-contain object-left"
                   draggable={false}
                 />
               ) : null}

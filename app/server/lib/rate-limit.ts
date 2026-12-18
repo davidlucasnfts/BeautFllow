@@ -58,3 +58,29 @@ export function checkRateLimit(
     resetAt: entry.resetAt,
   };
 }
+
+/**
+ * Bloqueio por CONTA (não por IP): conta só as falhas. Quem troca de IP
+ * continua bloqueado naquele e-mail. Em memória por instância — reduz
+ * força bruta mesmo sem Redis; para garantia global, migrar para store
+ * compartilhado.
+ */
+export function isLockedOut(key: string, maxFailures: number): boolean {
+  const entry = store.get(key);
+  if (!entry || entry.resetAt < Date.now()) return false;
+  return entry.count >= maxFailures;
+}
+
+export function registerFailure(key: string, windowMs: number): void {
+  const now = Date.now();
+  const entry = store.get(key);
+  if (!entry || entry.resetAt < now) {
+    store.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
+  entry.count++;
+}
+
+export function clearFailures(key: string): void {
+  store.delete(key);
+}

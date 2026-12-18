@@ -120,8 +120,9 @@ export default function AppointmentDialog({
               mesmo lugar deixava o dropdown órfão aberto no mobile. O
               mini-form aparece em largura total logo abaixo do campo. */}
           <div className="grid gap-2">
-            <Label>Cliente</Label>
+            <Label htmlFor="appt-client">Cliente</Label>
             <ClientCombobox
+              id="appt-client"
               clients={clients}
               value={form.clientId}
               onChange={v => onFieldChange("clientId", v)}
@@ -148,7 +149,7 @@ export default function AppointmentDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label>Profissional</Label>
+              <Label htmlFor="appt-prof">Profissional</Label>
               <Select
                 value={form.professionalId}
                 onValueChange={v => {
@@ -159,7 +160,7 @@ export default function AppointmentDialog({
                   onFieldChange("professionalId", v);
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger id="appt-prof">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent className="z-[60]">
@@ -182,7 +183,7 @@ export default function AppointmentDialog({
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Serviço</Label>
+              <Label htmlFor="appt-service">Serviço</Label>
               <Select
                 value={form.serviceId}
                 onValueChange={v => {
@@ -198,7 +199,7 @@ export default function AppointmentDialog({
                   );
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger id="appt-service">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent className="z-[60]">
@@ -247,8 +248,9 @@ export default function AppointmentDialog({
           )}
 
           <div className="grid gap-2">
-            <Label>Serviços adicionais (opcional)</Label>
+            <Label htmlFor="appt-extras">Serviços adicionais (opcional)</Label>
             <ServiceMultiSelect
+              id="appt-extras"
               services={services}
               selectedIds={form.extraServiceIds}
               onChange={ids => onFieldChange("extraServiceIds", ids)}
@@ -285,8 +287,9 @@ export default function AppointmentDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label>Data</Label>
+              <Label htmlFor="appt-date">Data</Label>
               <DatePicker
+                id="appt-date"
                 value={form.appointmentDate}
                 onChange={iso => onFieldChange("appointmentDate", iso)}
                 placeholder="Escolha a data"
@@ -294,7 +297,7 @@ export default function AppointmentDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label>Horário</Label>
+              <Label htmlFor="appt-time">Horário</Label>
               <Select
                 value={
                   availableSlots?.includes(form.startTime) ? form.startTime : ""
@@ -302,7 +305,7 @@ export default function AppointmentDialog({
                 onValueChange={v => onFieldChange("startTime", v)}
                 disabled={!form.appointmentDate}
               >
-                <SelectTrigger>
+                <SelectTrigger id="appt-time">
                   <SelectValue
                     className="truncate"
                     placeholder={
@@ -326,8 +329,9 @@ export default function AppointmentDialog({
           </div>
 
           <div className="grid gap-2">
-            <Label>Observações</Label>
+            <Label htmlFor="appt-notes">Observações</Label>
             <Input
+              id="appt-notes"
               value={form.notes}
               onChange={e => onFieldChange("notes", e.target.value)}
               placeholder="Opcional"

@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle } from "lucide-react";
 import { Link } from "react-router";
 import type { SalonSegment } from "@contracts/segment-labels";
-import { getSegmentPalette } from "@contracts/segment-palettes";
 
 const benefits = [
   "Grátis durante o beta",
@@ -31,13 +30,11 @@ const ctaCopy: Record<SalonSegment, { title: string; subtitle: string }> = {
 
 export function CTASection({ segment }: { segment: SalonSegment }) {
   const copy = ctaCopy[segment];
-  const palette = getSegmentPalette(segment);
   return (
     <section className="px-6 py-20">
       <div className="max-w-4xl mx-auto text-center">
         <div
-          className="rounded-2xl px-8 py-14 md:px-16 md:py-16 text-white"
-          style={{ backgroundColor: palette.primary }}
+          className="rounded-2xl px-8 py-14 md:px-16 md:py-16 text-white bg-[#151515]"
         >
           <h2 className="text-3xl md:text-4xl font-serif font-bold tracking-tight mb-4">
             {copy.title}
@@ -46,12 +43,7 @@ export function CTASection({ segment }: { segment: SalonSegment }) {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <Link to="/login">
-              <Button
-                size="lg"
-                variant="secondary"
-                className="px-8 font-semibold"
-                style={{ color: palette.primary }}
-              >
+              <Button size="lg" className="px-8 font-semibold">
                 Começar Grátis <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
@@ -61,7 +53,7 @@ export function CTASection({ segment }: { segment: SalonSegment }) {
             {benefits.map(b => (
               <div
                 key={b}
-                className="flex items-center gap-1.5 text-xs text-primary-foreground/80"
+                className="flex items-center gap-1.5 text-xs text-white/80"
               >
                 <CheckCircle className="h-3.5 w-3.5" />
                 {b}

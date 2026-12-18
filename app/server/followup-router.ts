@@ -6,7 +6,7 @@ import {
   dismissFollowUp,
 } from "./queries/followup";
 import { auditAction } from "./lib/audit";
-import { assertSalonMember } from "./lib/tenant";
+import { assertSalonMember, assertSameSalon } from "./lib/tenant";
 
 export const followupRouter = createRouter({
   list: authedQuery
@@ -26,6 +26,9 @@ export const followupRouter = createRouter({
     )
     .mutation(async ({ input, ctx }) => {
       await assertSalonMember(ctx.user.id, input.salonId);
+      await assertSameSalon(input.salonId, {
+        appointmentId: input.appointmentId,
+      });
       await markFollowUpScheduled(input.id, input.salonId, input.appointmentId);
       await auditAction(
         "update",

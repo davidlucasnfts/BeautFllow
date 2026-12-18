@@ -36,6 +36,7 @@ export function ServiceMultiSelect({
   placeholder = "Adicionar serviços...",
   disabled,
   onCreate,
+  id,
 }: {
   services: ServiceOption[] | undefined;
   selectedIds: string[];
@@ -45,6 +46,8 @@ export function ServiceMultiSelect({
   disabled?: boolean;
   /** quando definido, mostra "Cadastrar novo serviço" no rodapé do dropdown */
   onCreate?: () => void;
+  /** liga o botão ao <Label htmlFor> (leitor de tela) */
+  id?: string;
 }) {
   const [open, setOpen] = useState(false);
   const options = (services ?? []).filter(
@@ -67,6 +70,7 @@ export function ServiceMultiSelect({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            id={id}
             variant="outline"
             role="combobox"
             aria-expanded={open}

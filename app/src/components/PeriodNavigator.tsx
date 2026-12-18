@@ -66,7 +66,7 @@ function moneyBRL(value: number) {
  *  barra: setas ‹ › + rótulo clicável. O popup segue a unidade da visão:
  *  Dia abre a grade de dias, Semana abre a lista de semanas do mês (com
  *  totais quando weekStats é informado) e Mês abre a grade de 12 meses +
- *  ano (estilo iOS). Aprovado no mockup docs/mockups/financeiro-seletor-periodo.html */
+ *  ano (estilo iOS). Aprovado no mockup docs/mockups/_implementados/financeiro-seletor-periodo.html */
 export default function PeriodNavigator({
   period,
   anchor,
@@ -103,7 +103,7 @@ export default function PeriodNavigator({
             type="button"
             variant="outline"
             className={triggerClass}
-            aria-label="Escolher semana"
+            aria-label={`Escolher semana, ${format(weekStart, "dd/MM")} a ${format(weekEnd, "dd/MM")}`}
           >
             <span className="whitespace-nowrap">
               {format(weekStart, "dd/MM")} – {format(weekEnd, "dd/MM")}
@@ -173,7 +173,7 @@ export default function PeriodNavigator({
             type="button"
             variant="outline"
             className={triggerClass}
-            aria-label="Escolher mês"
+            aria-label={`Escolher mês, ${format(anchor, "MMMM 'de' yyyy", { locale: ptBR })}`}
           >
             <span className="whitespace-nowrap">
               {capitalizeFirst(

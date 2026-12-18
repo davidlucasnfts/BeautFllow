@@ -1,3 +1,4 @@
+import { readableTextOn } from "@contracts/segment-palettes";
 export default function BookingSteps({
   currentStep,
   primaryColor,
@@ -22,16 +23,18 @@ export default function BookingSteps({
           <div key={step.id} className="flex items-center">
             <div className="flex flex-col items-center gap-1.5 min-w-[72px]">
               <div
+                aria-current={isCurrent ? "step" : undefined}
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold border-2 transition-all ${
                   isActive
-                    ? "text-white border-transparent"
-                    : "text-slate-300 border-slate-200 bg-white"
+                    ? "border-transparent"
+                    : "text-slate-500 border-slate-300 bg-white"
                 }`}
                 style={
                   isActive
                     ? {
                         backgroundColor: primaryColor,
                         borderColor: primaryColor,
+                        color: readableTextOn(primaryColor),
                       }
                     : {}
                 }
@@ -44,7 +47,7 @@ export default function BookingSteps({
                     ? "text-slate-800"
                     : isActive
                       ? "text-slate-600"
-                      : "text-slate-400"
+                      : "text-slate-500"
                 }`}
               >
                 {step.label}

@@ -12,15 +12,30 @@ import * as cookie from "cookie";
 import { getSessionCookieOptions } from "./lib/cookies";
 import { requestOrigin } from "./lib/origin";
 import { Session } from "@contracts/constants";
+import {
+  passwordFingerprint,
+  sessionMatchesPassword,
+} from "./lib/session-fingerprint";
+import {
+  checkRateLimit,
+  clearFailures,
+  isLockedOut,
+  registerFailure,
+} from "./lib/rate-limit";
 
 const JWT_ALG = "HS256";
 
 export async function signToken(payload: {
   userId: number;
   email: string;
+  passwordHash: string;
 }): Promise<string> {
   const secret = new TextEncoder().encode(env.appSecret);
-  return new jose.SignJWT(payload as unknown as jose.JWTPayload)
+  return new jose.SignJWT({
+    userId: payload.userId,
+    email: payload.email,
+    pwv: passwordFingerprint(payload.passwordHash),
+  })
     .setProtectedHeader({ alg: JWT_ALG })
     .setIssuedAt()
     .setExpirationTime("7d")
@@ -29,16 +44,33 @@ export async function signToken(payload: {
 
 async function verifyToken(
   token: string
-): Promise<{ userId: number; email: string } | null> {
+): Promise<{ userId: number; email: string; pwv?: string } | null> {
   try {
     const secret = new TextEncoder().encode(env.appSecret);
     const { payload } = await jose.jwtVerify(token, secret, {
       algorithms: [JWT_ALG],
     });
-    return payload as unknown as { userId: number; email: string };
+    return payload as unknown as { userId: number; email: string; pwv?: string };
   } catch {
     return null;
   }
+}
+
+export function setSessionCookie(
+  ctx: { req: Request; resHeaders: Headers },
+  token: string
+) {
+  const cookieOpts = getSessionCookieOptions(ctx.req.headers);
+  ctx.resHeaders.append(
+    "Set-Cookie",
+    cookie.serialize(Session.cookieName, token, {
+      httpOnly: cookieOpts.httpOnly,
+      path: cookieOpts.path,
+      sameSite: cookieOpts.sameSite?.toLowerCase() as "lax" | "none",
+      secure: cookieOpts.secure,
+      maxAge: 7 * 24 * 60 * 60, // 7 dias
+    })
+  );
 }
 
 export async function authenticateLocalRequest(headers: Headers) {
@@ -51,7 +83,7 @@ export async function authenticateLocalRequest(headers: Headers) {
   if (!claim) return null;
 
   const db = getDb();
-  const [user] = await db
+  const [row] = await db
     .select({
       id: localUsers.id,
       email: localUsers.email,
@@ -62,13 +94,24 @@ export async function authenticateLocalRequest(headers: Headers) {
       createdAt: localUsers.createdAt,
       updatedAt: localUsers.updatedAt,
       lastSignInAt: localUsers.lastSignInAt,
+      passwordHash: localUsers.passwordHash,
     })
     .from(localUsers)
     .where(eq(localUsers.id, claim.userId))
     .limit(1);
 
-  return user ?? null;
+  if (!row) return null;
+  // Sessão emitida antes da última troca de senha → inválida
+  if (!sessionMatchesPassword(claim.pwv, row.passwordHash)) return null;
+
+  const { passwordHash: _omit, ...user } = row;
+  void _omit;
+  return user;
 }
+
+const LOGIN_MAX_FAILURES = 10;
+const LOGIN_LOCK_MS = 15 * 60 * 1000;
+const loginKey = (email: string) => `login-fail:${email.trim().toLowerCase()}`;
 
 export const localAuthRouter = createRouter({
   register: publicQuery
@@ -116,6 +159,17 @@ export const localAuthRouter = createRouter({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      // Bloqueio por conta: 10 falhas em 15 min travam o e-mail, mesmo
+      // que o atacante troque de IP
+      const key = loginKey(input.email);
+      if (isLockedOut(key, LOGIN_MAX_FAILURES)) {
+        throw new TRPCError({
+          code: "TOO_MANY_REQUESTS",
+          message:
+            "Muitas tentativas para este e-mail. Aguarde 15 minutos ou recupere sua senha.",
+        });
+      }
+
       const db = getDb();
       const [user] = await db
         .select()
@@ -124,6 +178,7 @@ export const localAuthRouter = createRouter({
         .limit(1);
 
       if (!user) {
+        registerFailure(key, LOGIN_LOCK_MS);
         throw new TRPCError({
           code: "UNAUTHORIZED",
           message: "Email ou senha incorretos",
@@ -132,11 +187,13 @@ export const localAuthRouter = createRouter({
 
       const valid = await bcrypt.compare(input.password, user.passwordHash);
       if (!valid) {
+        registerFailure(key, LOGIN_LOCK_MS);
         throw new TRPCError({
           code: "UNAUTHORIZED",
           message: "Email ou senha incorretos",
         });
       }
+      clearFailures(key);
 
       // Atualiza lastSignInAt
       await db
@@ -144,19 +201,12 @@ export const localAuthRouter = createRouter({
         .set({ lastSignInAt: new Date() })
         .where(eq(localUsers.id, user.id));
 
-      const token = await signToken({ userId: user.id, email: user.email });
-
-      const cookieOpts = getSessionCookieOptions(ctx.req.headers);
-      ctx.resHeaders.append(
-        "Set-Cookie",
-        cookie.serialize(Session.cookieName, token, {
-          httpOnly: cookieOpts.httpOnly,
-          path: cookieOpts.path,
-          sameSite: cookieOpts.sameSite?.toLowerCase() as "lax" | "none",
-          secure: cookieOpts.secure,
-          maxAge: 7 * 24 * 60 * 60, // 7 dias
-        })
-      );
+      const token = await signToken({
+        userId: user.id,
+        email: user.email,
+        passwordHash: user.passwordHash,
+      });
+      setSessionCookie(ctx, token);
 
       return {
         success: true,
@@ -208,6 +258,14 @@ export const localAuthRouter = createRouter({
         .set({ passwordHash })
         .where(eq(localUsers.id, user.id));
 
+      // Senha nova derruba as outras sessões; este aparelho recebe sessão nova
+      const token = await signToken({
+        userId: user.id,
+        email: user.email,
+        passwordHash,
+      });
+      setSessionCookie(ctx, token);
+
       return { success: true };
     }),
 
@@ -227,6 +285,14 @@ export const localAuthRouter = createRouter({
         message: "Se este e-mail estiver cadastrado, enviamos o link de recuperação.",
       };
       if (!user) return genericResponse;
+      // No máximo 3 e-mails de recuperação por hora para o mesmo endereço
+      // (evita encher a caixa da vítima e gastar envios). Resposta igual.
+      const resetLimit = checkRateLimit(
+        `reset-mail:${user.email.toLowerCase()}`,
+        3,
+        60 * 60 * 1000
+      );
+      if (!resetLimit.allowed) return genericResponse;
 
       const token = crypto.randomBytes(32).toString("hex");
       const tokenHash = crypto
@@ -304,42 +370,50 @@ export const localAuthRouter = createRouter({
         });
       }
 
+      // Consome o link de forma atômica: duas requisições simultâneas com o
+      // mesmo link não passam juntas
+      const claimed = await db
+        .update(passwordResetTokens)
+        .set({ usedAt: new Date() })
+        .where(
+          and(
+            eq(passwordResetTokens.id, row.id),
+            isNull(passwordResetTokens.usedAt)
+          )
+        )
+        .returning({ id: passwordResetTokens.id });
+      if (claimed.length === 0) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Link expirado ou inválido. Solicite um novo.",
+        });
+      }
+
       const passwordHash = await bcrypt.hash(input.newPassword, 12);
+      // Troca da senha invalida as sessões abertas (impressão da senha)
       await db
         .update(localUsers)
         .set({ passwordHash })
         .where(eq(localUsers.id, row.userId));
+      // Outros links de recuperação pendentes do mesmo usuário deixam de valer
       await db
         .update(passwordResetTokens)
         .set({ usedAt: new Date() })
-        .where(eq(passwordResetTokens.id, row.id));
+        .where(
+          and(
+            eq(passwordResetTokens.userId, row.userId),
+            isNull(passwordResetTokens.usedAt)
+          )
+        );
 
       return { success: true };
     }),
 
+  // Mesma validação do contexto (inclui impressão da senha)
   me: publicQuery.query(async ({ ctx }) => {
-    const cookies = ctx.req.headers.get("cookie") || "";
-    const match = cookies.match(new RegExp(`${Session.cookieName}=([^;]+)`));
-    const token = match?.[1];
-
-    if (!token) return null;
-
-    const claim = await verifyToken(token);
-    if (!claim) return null;
-
-    const db = getDb();
-    const [user] = await db
-      .select({
-        id: localUsers.id,
-        email: localUsers.email,
-        name: localUsers.name,
-        role: localUsers.role,
-      })
-      .from(localUsers)
-      .where(eq(localUsers.id, claim.userId))
-      .limit(1);
-
-    return user ?? null;
+    const user = await authenticateLocalRequest(ctx.req.headers);
+    if (!user) return null;
+    return { id: user.id, email: user.email, name: user.name, role: user.role };
   }),
 
   logout: publicQuery.mutation(async ({ ctx }) => {

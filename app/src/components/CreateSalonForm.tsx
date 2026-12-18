@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { segmentLabels, type SalonSegment } from "@contracts/segment-labels";
 import { getSegmentServices } from "@contracts/segment-services";
-import { getSegmentPalette } from "@contracts/segment-palettes";
+import { inkOn, getSegmentPalette } from "@contracts/segment-palettes";
 import { onlyText, maskSlug } from "@/lib/input-masks";
 
 const segments: SalonSegment[] = [
@@ -64,7 +64,7 @@ export default function CreateSalonForm() {
     >
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl" style={{ color: palette.primary }}>
+          <CardTitle className="text-2xl" style={{ color: inkOn(palette.primary) }}>
             Bem-vindo ao StudioFlow
           </CardTitle>
           <CardDescription>

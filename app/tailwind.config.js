@@ -8,6 +8,14 @@ module.exports = {
       serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
     },
     extend: {
+      // text-primary usa o tom de leitura do tema (--primary-ink, contraste
+      // AA sobre fundo claro); bg-primary/border-primary seguem a cor original
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-ink, var(--primary)))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

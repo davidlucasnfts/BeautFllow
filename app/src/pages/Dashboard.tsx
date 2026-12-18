@@ -154,9 +154,11 @@ export default function Dashboard() {
         <KpiCard
           title="Ganhos do mês"
           value={
-            metrics
-              ? `R$ ${metrics.monthlyRevenue.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
-              : "R$ 0,00"
+            metrics && !metrics.canSeeFinancial
+              ? "—"
+              : metrics
+                ? `R$ ${metrics.monthlyRevenue.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
+                : "R$ 0,00"
           }
           icon={DollarSign}
           iconClassName="text-emerald-600"
@@ -168,9 +170,11 @@ export default function Dashboard() {
                 : "neutral"
           }
           trendValue={
-            metrics
-              ? `${metrics.revenueGrowth > 0 ? "+" : ""}${metrics.revenueGrowth}% vs mês passado`
-              : undefined
+            metrics && !metrics.canSeeFinancial
+              ? "Visível para dono e admin"
+              : metrics
+                ? `${metrics.revenueGrowth > 0 ? "+" : ""}${metrics.revenueGrowth}% vs mês passado`
+                : undefined
           }
           isLoading={isLoading}
           sparklineData={sparkRevenue}

@@ -42,7 +42,10 @@ export async function createFollowUpsFromAppointment(
 ): Promise<number> {
   const db = getDb();
   const appt = await db.query.appointments.findFirst({
-    where: eq(appointments.id, appointmentId),
+    where: and(
+      eq(appointments.id, appointmentId),
+      eq(appointments.salonId, salonId)
+    ),
   });
   if (!appt || appt.status !== "completed") return 0;
 

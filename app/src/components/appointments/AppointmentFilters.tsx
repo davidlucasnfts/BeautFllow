@@ -126,6 +126,7 @@ export default function AppointmentFilters({
             size="sm"
             className="rounded-none h-8 px-3"
             onClick={() => setViewMode("day")}
+            aria-pressed={viewMode === "day"}
           >
             <CalendarDays className="h-4 w-4 mr-1.5" />
             Dia
@@ -135,6 +136,7 @@ export default function AppointmentFilters({
             size="sm"
             className="rounded-none h-8 px-3"
             onClick={() => setViewMode("week")}
+            aria-pressed={viewMode === "week"}
           >
             <CalendarRange className="h-4 w-4 mr-1.5" />
             Semana
@@ -144,12 +146,20 @@ export default function AppointmentFilters({
             size="sm"
             className="rounded-none h-8 px-3"
             onClick={() => setViewMode("month")}
+            aria-pressed={viewMode === "month"}
           >
             <Calendar className="h-4 w-4 mr-1.5" />
             Mês
           </Button>
         </div>
-        {viewMode !== "day" && nav}
+        {/* Visão Dia: no celular a Fila do Dia já troca de dia; no computador
+            (DayView) a navegação precisa aparecer — sem ela só dava para ver
+            o dia de hoje. md = 768px, mesmo corte do useIsMobile. */}
+        {viewMode === "day" ? (
+          <div className="hidden md:block">{nav}</div>
+        ) : (
+          nav
+        )}
       </div>
 
       {/* Linha 2: chips de profissional com cor (dia/semana, mobile + desktop) */}
@@ -159,6 +169,7 @@ export default function AppointmentFilters({
             <button
               type="button"
               onClick={() => setFilterProfessional("all")}
+              aria-pressed={filterProfessional === "all"}
               className={cn(
                 chipBase,
                 "shrink-0",
@@ -173,6 +184,7 @@ export default function AppointmentFilters({
                   key={p.id}
                   type="button"
                   onClick={() => setFilterProfessional(String(p.id))}
+                  aria-pressed={filterProfessional === String(p.id)}
                   className={cn(
                     chipBase,
                     "shrink-0",

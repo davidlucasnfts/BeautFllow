@@ -31,3 +31,7 @@ Quando David pedir para encerrar ("encerre a sessão"), executar nesta ordem:
 6. Dar o resumo do que foi feito, em linguagem de negócio.
 
 Se não houve mudança de arquivos, não criar commit vazio.
+
+## Biblioteca de skills/agentes (fases futuras)
+
+Skills e agentes fora do uso diário ficam em `C:\Users\David Lucas\.claude\_biblioteca\` (não carregam sozinhos). Para imagem, vídeo, efeitos visuais ou anúncios, ler `_biblioteca\README.md` e usar o SKILL.md/agente de lá.

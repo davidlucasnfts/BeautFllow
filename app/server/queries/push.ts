@@ -28,12 +28,24 @@ export async function createPushSubscription(data: {
   auth: string;
 }) {
   const db = getDb();
-  // evita duplicatas: se o endpoint já existe, atualiza o usuário/salão
+  // evita duplicatas: se o endpoint já existe, atualiza o usuário/salão.
+  // Só reatribui se for o mesmo usuário OU se as chaves do navegador batem
+  // (prova de que é o mesmo aparelho, ex.: tablet compartilhado). Antes,
+  // quem conhecesse o endereço de outro usuário o "sequestrava".
   const existing = await getSubscriptionByEndpoint(data.endpoint);
   if (existing) {
+    const sameDevice =
+      existing.userId === data.userId ||
+      (existing.p256dh === data.p256dh && existing.auth === data.auth);
+    if (!sameDevice) return [];
     return db
       .update(pushSubscriptions)
-      .set({ salonId: data.salonId, userId: data.userId })
+      .set({
+        salonId: data.salonId,
+        userId: data.userId,
+        p256dh: data.p256dh,
+        auth: data.auth,
+      })
       .where(eq(pushSubscriptions.id, existing.id))
       .returning();
   }
