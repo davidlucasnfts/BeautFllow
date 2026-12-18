@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { BarChart3, LogOut } from "lucide-react";
+import { Link } from "react-router";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -31,6 +32,14 @@ export function SidebarUserMenu() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
+        {user?.role === "admin" && (
+          <DropdownMenuItem asChild className="cursor-pointer">
+            <Link to="/funil">
+              <BarChart3 className="mr-2 h-4 w-4" />
+              <span>Funil do sistema</span>
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onClick={logout}
           className="cursor-pointer text-destructive focus:text-destructive"

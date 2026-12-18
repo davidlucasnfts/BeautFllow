@@ -17456,6 +17456,12 @@ var init_policies = __esm({
 });
 
 // node_modules/drizzle-orm/pg-core/primary-keys.js
+function primaryKey(...config2) {
+  if (config2[0].columns) {
+    return new PrimaryKeyBuilder(config2[0].columns, config2[0].name);
+  }
+  return new PrimaryKeyBuilder(config2);
+}
 var PrimaryKeyBuilder, PrimaryKey;
 var init_primary_keys = __esm({
   "node_modules/drizzle-orm/pg-core/primary-keys.js"() {
@@ -17812,19 +17818,19 @@ function extractTablesRelationalConfig(schema, configHelpers) {
       const relations2 = value.config(
         configHelpers(value.table)
       );
-      let primaryKey;
+      let primaryKey2;
       for (const [relationName, relation] of Object.entries(relations2)) {
         if (tableName) {
           const tableConfig = tablesConfig[tableName];
           tableConfig.relations[relationName] = relation;
-          if (primaryKey) {
-            tableConfig.primaryKey.push(...primaryKey);
+          if (primaryKey2) {
+            tableConfig.primaryKey.push(...primaryKey2);
           }
         } else {
           if (!(dbName in relationsBuffer)) {
             relationsBuffer[dbName] = {
               relations: {},
-              primaryKey
+              primaryKey: primaryKey2
             };
           }
           relationsBuffer[dbName].relations[relationName] = relation;
@@ -22571,12 +22577,13 @@ __export(schema_exports, {
   salonUsers: () => salonUsers,
   salons: () => salons,
   services: () => services,
+  siteVisitsDaily: () => siteVisitsDaily,
   stockMovementTypeEnum: () => stockMovementTypeEnum,
   stockMovements: () => stockMovements,
   userRoleEnum: () => userRoleEnum,
   users: () => users
 });
-var userRoleEnum, planEnum, salonUserRoleEnum, clientSegmentEnum, appointmentStatusEnum, followUpStatusEnum, bookingSourceEnum, communicationChannelEnum, communicationDirectionEnum, communicationTypeEnum, communicationStatusEnum, recordTypeEnum, paymentMethodEnum, salonSegmentEnum, inviteStatusEnum, users, localUsers, passwordResetTokens, salons, salonUsers, salonInvites, clients, services, professionals, appointments, pushSubscriptions, clientFollowUps, communications, financialRecords, professionalPayments, consentForms, consentSignatures, stockMovementTypeEnum, products, stockMovements, auditLogs;
+var userRoleEnum, planEnum, salonUserRoleEnum, clientSegmentEnum, appointmentStatusEnum, followUpStatusEnum, bookingSourceEnum, communicationChannelEnum, communicationDirectionEnum, communicationTypeEnum, communicationStatusEnum, recordTypeEnum, paymentMethodEnum, salonSegmentEnum, inviteStatusEnum, users, localUsers, passwordResetTokens, salons, salonUsers, salonInvites, clients, services, professionals, appointments, pushSubscriptions, clientFollowUps, communications, financialRecords, professionalPayments, consentForms, consentSignatures, stockMovementTypeEnum, products, stockMovements, auditLogs, siteVisitsDaily;
 var init_schema2 = __esm({
   "db/schema.ts"() {
     init_pg_core();
@@ -23062,6 +23069,17 @@ var init_schema2 = __esm({
       (table) => ({
         salonIdx: index("audit_logs_salon_idx").on(table.salonId),
         createdAtIdx: index("audit_logs_created_at_idx").on(table.createdAt)
+      })
+    );
+    siteVisitsDaily = pgTable(
+      "site_visits_daily",
+      {
+        day: date5("day", { mode: "string" }).notNull(),
+        page: varchar("page", { length: 32 }).notNull(),
+        visits: integer2("visits").default(0).notNull()
+      },
+      (table) => ({
+        pk: primaryKey({ columns: [table.day, table.page] })
       })
     );
   }
@@ -108482,6 +108500,86 @@ var pushRouter = createRouter({
   })
 });
 
+// server/queries/funnel.ts
+init_drizzle_orm();
+init_connection2();
+var FUNNEL_PAGES = ["home", "cadastro"];
+async function trackVisit(page) {
+  const db = getDb();
+  await db.execute(sql`
+    INSERT INTO site_visits_daily ("day", "page", "visits")
+    VALUES ((now() AT TIME ZONE 'America/Sao_Paulo')::date, ${page}, 1)
+    ON CONFLICT ("day", "page")
+    DO UPDATE SET "visits" = site_visits_daily."visits" + 1
+  `);
+}
+async function getFunnelSummary(weeks = 8) {
+  const db = getDb();
+  const rows = await db.execute(sql`
+    WITH wk AS (
+      SELECT generate_series(
+        date_trunc('week', (now() AT TIME ZONE 'America/Sao_Paulo')::date) - ((${weeks} - 1) * interval '1 week'),
+        date_trunc('week', (now() AT TIME ZONE 'America/Sao_Paulo')::date),
+        interval '1 week'
+      )::date AS w
+    ),
+    visits AS (
+      SELECT date_trunc('week', "day")::date AS w,
+             SUM("visits") FILTER (WHERE "page" = 'home')     AS home,
+             SUM("visits") FILTER (WHERE "page" = 'cadastro') AS cadastro
+      FROM site_visits_daily GROUP BY 1
+    ),
+    accounts AS (
+      SELECT date_trunc('week', created_at)::date AS w, COUNT(*) AS n
+      FROM local_users GROUP BY 1
+    ),
+    salons_w AS (
+      SELECT date_trunc('week', "createdAt")::date AS w, COUNT(*) AS n
+      FROM salons GROUP BY 1
+    ),
+    first_booking AS (
+      SELECT date_trunc('week', MIN(a."createdAt"))::date AS w
+      FROM appointments a GROUP BY a."salonId"
+    ),
+    first_w AS (SELECT w, COUNT(*) AS n FROM first_booking GROUP BY 1)
+    SELECT to_char(wk.w, 'YYYY-MM-DD') AS "weekStart",
+           COALESCE(v.home, 0)::int     AS "homeVisits",
+           COALESCE(v.cadastro, 0)::int AS "signupVisits",
+           COALESCE(ac.n, 0)::int       AS "accounts",
+           COALESCE(s.n, 0)::int        AS "salons",
+           COALESCE(f.n, 0)::int        AS "firstBookings"
+    FROM wk
+    LEFT JOIN visits v    ON v.w = wk.w
+    LEFT JOIN accounts ac ON ac.w = wk.w
+    LEFT JOIN salons_w s  ON s.w = wk.w
+    LEFT JOIN first_w f   ON f.w = wk.w
+    ORDER BY wk.w DESC
+  `);
+  const [median] = await db.execute(sql`
+    SELECT percentile_cont(0.5) WITHIN GROUP (
+             ORDER BY EXTRACT(EPOCH FROM (fb.first_at - s."createdAt")) / 86400
+           ) AS days
+    FROM salons s
+    JOIN (SELECT "salonId", MIN("createdAt") AS first_at
+          FROM appointments GROUP BY "salonId") fb ON fb."salonId" = s.id
+  `);
+  return {
+    weeks: Array.from(rows),
+    medianDaysToFirstBooking: median?.days == null ? null : Math.round(Number(median.days) * 10) / 10
+  };
+}
+
+// server/funnel-router.ts
+var funnelRouter = createRouter({
+  /** Conta uma visita (anônima: sem cookie, IP ou usuário). */
+  track: publicQuery.input(external_exports.object({ page: external_exports.enum(FUNNEL_PAGES) })).mutation(async ({ input: input2 }) => {
+    await trackVisit(input2.page);
+    return { ok: true };
+  }),
+  /** Funil semanal: só o administrador do sistema (role admin). */
+  summary: adminQuery.query(() => getFunnelSummary(8))
+});
+
 // server/router.ts
 var appRouter = createRouter({
   ping: publicQuery.query(() => ({ ok: true, ts: Date.now() })),
@@ -108501,7 +108599,8 @@ var appRouter = createRouter({
   team: teamRouter,
   invite: inviteRouter,
   dashboard: dashboardRouter,
-  push: pushRouter
+  push: pushRouter,
+  funnel: funnelRouter
 });
 
 // server/context.ts

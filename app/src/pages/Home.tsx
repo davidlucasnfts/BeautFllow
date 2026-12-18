@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Link } from "react-router";
+import { useTrackPageVisit } from "@/hooks/useTrackVisit";
 import { DashboardMockup } from "@/components/landing/DashboardMockup";
 import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
 import { HowItWorksSection } from "@/components/landing/HowItWorksSection";
@@ -105,6 +106,7 @@ const segmentHeroCopy: Record<
 };
 
 export default function Home() {
+  useTrackPageVisit("home");
   const [segment, setSegment] = useState<SalonSegment>("beauty_salon");
   const hero = segmentHeroCopy[segment];
   // A página usa as cores da marca (amarelo, preto e branco). As cores do

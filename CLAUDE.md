@@ -15,6 +15,7 @@ Rules:
 Memória entre sessões deste projeto: `C:\Users\David Lucas\Documents\Cofre\StudioFlow\`.
 
 - **Antes de qualquer coisa**, ler `_estado-atual.md` dessa pasta.
+- **Logo no início**, conferir erros novos de produção: Sentry (`organizesystem/studioflow`, issues não resolvidas) e erros de execução da Vercel (projeto `studioflow`). Se houver, avisar o David antes de seguir.
 - **Ao encerrar a sessão**, criar `Sessões/AAAA-MM-DD.md` (o que foi feito, em linguagem de negócio) e atualizar o `_estado-atual.md`.
 - **Decisão importante** vira nota em `Decisões/` (data, decisão, alternativas, motivo).
 - Não duplicar o que já está nos arquivos do projeto: o cofre guarda estado e decisões, e aponta para o resto.

@@ -14,6 +14,7 @@ import {
   jsonb,
   index,
   uniqueIndex,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 // ==========================================
@@ -694,3 +695,18 @@ export const auditLogs = pgTable(
 
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type InsertAuditLog = typeof auditLogs.$inferInsert;
+
+// ==========================================
+// Funil do site: visitas por dia e página (sem dado pessoal)
+// ==========================================
+export const siteVisitsDaily = pgTable(
+  "site_visits_daily",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    page: varchar("page", { length: 32 }).notNull(),
+    visits: integer("visits").default(0).notNull(),
+  },
+  table => ({
+    pk: primaryKey({ columns: [table.day, table.page] }),
+  })
+);

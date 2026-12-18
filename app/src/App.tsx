@@ -17,6 +17,7 @@ import Proposal from "./pages/Proposal";
 import PublicBooking from "./pages/PublicBooking";
 import ResetPassword from "./pages/ResetPassword";
 import InviteAccept from "./pages/InviteAccept";
+import Funnel from "./pages/Funnel";
 import AuthLayout from "./components/AuthLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import type { PermissionArea } from "@contracts/permissions";
@@ -70,6 +71,14 @@ export default function App() {
       <Route
         path="/settings"
         element={privateRoute("settings", <Settings />)}
+      />
+      <Route
+        path="/funil"
+        element={
+          <AuthLayout>
+            <Funnel />
+          </AuthLayout>
+        }
       />
       <Route path="*" element={<NotFound />} />
     </Routes>

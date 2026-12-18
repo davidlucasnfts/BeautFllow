@@ -156,6 +156,11 @@ Legenda de prioridade: **A** = bloqueia o lançamento · **M** = corrigir antes 
 | TC-MON-02 | Funil: visita → cadastro → primeiro agendamento | Cada passo registrado no Analytics | A |
 | TC-MON-03 | Alerta de site fora do ar | Aviso chega ao David | M |
 
+**Andamento (18/12/2026):**
+- TC-MON-01: OK. Sentry ligado (`organizesystem/studioflow`), erro de teste STUDIOFLOW-1 recebido e alerta disparado.
+- TC-MON-02: funil próprio, sem depender da hospedagem: contador anônimo de visitas (migration 018) e tela `/funil`, só para o administrador.
+- TC-MON-03: OK. Monitor "StudioFlow no ar" no Sentry (5 em 5 min, avisa após 2 falhas).
+
 ### Etapa 7 — Cobrança (depois da decisão de preços)
 **Ferramentas:** skill `pricing-strategy` (proposta para o David decidir; base em `docs/requirements/proposta-planos-precificacao.md`), skill `stripe-integration` (ou implementação direta se for Mercado Pago), skill `paywall-upgrade-cro`.
 

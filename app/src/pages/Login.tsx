@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTrackVisit } from "@/hooks/useTrackVisit";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +62,10 @@ export default function Login() {
     }
   };
 
+  const trackVisit = useTrackVisit();
   const switchMode = (next: Mode) => {
+    // funil: quem abre o formulário de criar conta
+    if (next === "register") trackVisit("cadastro");
     setMode(next);
     setError("");
     setResetSent(false);

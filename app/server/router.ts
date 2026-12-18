@@ -16,6 +16,7 @@ import { productRouter } from "./product-router";
 import { teamRouter } from "./team-router";
 import { inviteRouter } from "./invite-router";
 import { pushRouter } from "./push-router";
+import { funnelRouter } from "./funnel-router";
 
 export const appRouter = createRouter({
   ping: publicQuery.query(() => ({ ok: true, ts: Date.now() })),
@@ -36,6 +37,7 @@ export const appRouter = createRouter({
   invite: inviteRouter,
   dashboard: dashboardRouter,
   push: pushRouter,
+  funnel: funnelRouter,
 });
 
 export type AppRouter = typeof appRouter;
