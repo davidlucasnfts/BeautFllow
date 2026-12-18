@@ -24,6 +24,7 @@ Memória entre sessões deste projeto: `C:\Users\David Lucas\Documents\Cofre\Stu
 Quando David pedir para encerrar ("encerre a sessão"), executar nesta ordem:
 
 1. **Registros:** atualizar `SESSION-CONTEXT.md` e `MEMORY.md` (só se o código ou o escopo do app mudou), a nota da sessão e o `_estado-atual.md` no cofre.
+1b. **Repositório da marca (Muse):** se a marca, os ícones ou o que o app faz mudaram na sessão, atualizar `BRIEFING.md`/`MARCA.md`/`marca/` no clone local `C:\Users\David Lucas\Documents\PROJETOS IA\studioflow-marca` (GitHub privado `davidlucasnfts/studioflow-marca`), commitar e dar push lá (repositório separado, sem deploy). Mantém só o resumo, nunca código nem segredos.
 2. **Checklist pré-commit do `AGENTS.md`** (rotas/links de teste, arquivos órfãos, `npm run check`, documentação, erros novos). Se algo falhar, parar e avisar — não commitar.
 3. **Um único commit local agrupado**, no formato do projeto (`tipo(escopo): descrição`), adicionando **só os arquivos alterados na sessão** pelo nome — nunca `git add -A`/`git add .` — e **nunca** `.env` ou arquivos com segredos.
 4. **Push: NÃO subir sozinho.** Perguntar "quer subir (push) agora?" e só executar se David disser sim. Deploy exige homologação local validada por ele.
