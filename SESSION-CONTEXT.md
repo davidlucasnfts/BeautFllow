@@ -160,9 +160,10 @@
 
 ---
 
-## Marca atual (07/12/2026 — aplicada no código, falta homologar)
-- Símbolo: S creme `#f8f5f0` em quadrado arredondado âmbar `#eeb014`; nome em Cormorant Garamond, "Studio" preto `#151515` e "Flow" âmbar
-- Fontes em `docs/brand/` (`simbolo.png` + fonte); `app/scripts/generate-brand.mjs` gera logo e ícones. Versão para fundo escuro: `docs/brand/logo-escuro.png`
+## Marca atual (18/12/2026 — aprovada pelo David)
+- Símbolo: calendário âmbar com argolas brancas e o S branco — **arte original criada no Muse, sem redesenho** (só o fundo creme foi removido). Nome em Cormorant Garamond, "Studio" preto `#151515` e "Flow" âmbar `#eeb014`
+- Ícone do celular: o calendário ocupa o ícone inteiro, sem fundo creme
+- Fontes em `docs/brand/` (`simbolo-original.png` 4096 px + fonte); `app/scripts/generate-brand.mjs` gera `docs/brand/simbolo.png` (sem fundo), logo e ícones. Versão para fundo escuro: `docs/brand/logo-escuro.png`. Decisão: cofre `Decisões/2026-12-18-logo-calendario`
 - A cor da marca vale para logo, ícones e barra do navegador; cores das telas e temas não mudaram
 - Falta versão em vetor (SVG)
 
@@ -186,7 +187,7 @@
 - [ ] **WhatsApp/Instagram na página pública:** separar do telefone do salão
 
 **Prioridade 4 — polimento:**
-- [ ] **Homologar a marca nova** no computador (menu lateral com login, ícones) antes do push
+- [x] **Marca nova (calendário do Muse)** aprovada pelo David em 18/12
 - [ ] **Testar instalação do PWA** em celular real (só funciona em produção/HTTPS)
 - [ ] **Renomear repositório GitHub** `BeautFllow` → `studioflow` (opcional)
 - [ ] **Apagar usuário de teste** `teste.kimi.2026@gmail.com` no Supabase (opcional)

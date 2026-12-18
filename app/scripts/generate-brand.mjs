@@ -1,5 +1,6 @@
-// Gera todos os arquivos da marca a partir de docs/brand/simbolo.png
-// (símbolo original em preto e branco) e da fonte Cormorant Garamond (OFL).
+// Gera todos os arquivos da marca a partir da arte original do símbolo
+// (docs/brand/simbolo-original.png: calendário âmbar com o S branco, fundo creme)
+// e da fonte Cormorant Garamond (OFL).
 // Uso (dentro de app/): node scripts/generate-brand.mjs
 import sharp from "sharp";
 import { fileURLToPath } from "node:url";
@@ -8,60 +9,73 @@ import { dirname, join } from "node:path";
 const app = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = join(app, "public");
 const brandDir = join(app, "..", "docs", "brand");
-const source = join(brandDir, "simbolo.png");
+const source = join(brandDir, "simbolo-original.png");
 const fontfile = join(brandDir, "CormorantGaramond.ttf");
 
 const AMBAR = "#eeb014";
 const PRETO = "#151515";
 const CREME = "#f8f5f0";
+const AMBAR_ORIGINAL = "#fdb213"; // âmbar do corpo do calendário na arte original
 const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
-// área do símbolo dentro da imagem original
-const CROP = { left: 190, top: 170, width: 880, height: 880 };
 
-const { width, height } = await sharp(source).metadata();
-// o preto da imagem original vira a área pintada; o branco fica transparente
-const alpha = await sharp(source)
-  .greyscale()
-  .negate()
-  .linear(1.15, -10)
-  .toColourspace("b-w")
-  .raw()
-  .toBuffer();
+// quadrado que contém o calendário inteiro (argolas e ponta do S) na arte 4096x4096
+const SQUARE = { left: 640, top: 600, width: 2840, height: 2840 };
 
-/** símbolo âmbar com o S creme sólido (remendo creme atrás do recorte) */
-async function buildMark() {
-  const painted = await sharp({
-    create: { width, height, channels: 3, background: AMBAR },
-  })
-    .joinChannel(alpha, { raw: { width, height, channels: 1 } })
-    .png()
+/** símbolo com fundo transparente, recortado no quadrado do calendário */
+async function buildMark(erode = 2) {
+  const base = sharp(source).removeAlpha().extract(SQUARE);
+  const { data, info } = await base.clone().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  // o fundo é o creme ligado às bordas da imagem: inundação a partir das
+  // bordas, numa cópia sem o granulado (assim o miolo do S nunca vaza)
+  const smooth = await base.clone().median(7).raw().toBuffer();
+  const isCream = p =>
+    Math.hypot(smooth[p * 3] - 250, smooth[p * 3 + 1] - 242, smooth[p * 3 + 2] - 231) < 12;
+  const bg = new Uint8Array(w * h);
+  const stack = new Int32Array(w * h);
+  let top = 0;
+  const push = p => {
+    if (!bg[p] && isCream(p)) { bg[p] = 1; stack[top++] = p; }
+  };
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+  while (top) {
+    const p = stack[--top], x = p % w;
+    if (x > 0) push(p - 1);
+    if (x < w - 1) push(p + 1);
+    if (p >= w) push(p - w);
+    if (p < w * (h - 1)) push(p + w);
+  }
+  const mask = Buffer.alloc(w * h);
+  for (let p = 0; p < mask.length; p++) mask[p] = bg[p] ? 0 : 255;
+  // recolhe a borda (tira o halo creme) e suaviza o contorno
+  const alpha = await sharp(mask, { raw: { width: w, height: h, channels: 1 } })
+    .dilate(erode) // no sharp, dilate encolhe a área branca da máscara
+    .blur(1.2)
+    .extractChannel(0)
+    .raw()
     .toBuffer();
-  const patch = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="880"><rect x="24" y="36" width="827" height="818" rx="275" fill="${CREME}"/></svg>`
-  );
-  return sharp({
-    create: { width: 880, height: 880, channels: 4, background: CLEAR },
-  })
-    .composite([
-      { input: patch },
-      { input: await sharp(painted).extract(CROP).png().toBuffer() },
-    ])
+  return sharp(data, { raw: { width: w, height: h, channels: 3 } })
+    .joinChannel(alpha, { raw: { width: w, height: h, channels: 1 } })
     .png()
     .toBuffer();
 }
 
 const mark = await buildMark();
-const resize = size => sharp(mark).resize(size, size).png().toBuffer();
+// sobre o âmbar qualquer resto de creme na borda aparece: recolhe mais
+const markOnAmber = await buildMark(8);
+const resize = (size, img = mark) => sharp(img).resize(size, size).png().toBuffer();
 
-/** ícone sem cantos transparentes: o celular aplica o próprio recorte */
+/** ícone do celular (sem transparência): o calendário ocupa o ícone todo,
+ *  o que sobra em volta é o próprio âmbar do calendário (sem fundo creme) */
 async function fullBleed(size, scale) {
   const inner = Math.round(size * scale);
   const offset = Math.round((size - inner) / 2);
   return sharp({
-    create: { width: size, height: size, channels: 4, background: AMBAR },
+    create: { width: size, height: size, channels: 4, background: AMBAR_ORIGINAL },
   })
-    .composite([{ input: await resize(inner), left: offset, top: offset }])
-    .flatten({ background: AMBAR });
+    .composite([{ input: await resize(inner, markOnAmber), left: offset, top: offset }])
+    .flatten({ background: AMBAR_ORIGINAL });
 }
 
 /** logo horizontal sem margem: símbolo + "StudioFlow" */
@@ -78,8 +92,8 @@ async function lockup(studioColor) {
     .png()
     .toBuffer();
   const meta = await sharp(text).metadata();
-  const side = Math.round(meta.height * 1.75);
-  const gap = Math.round(side * 0.24);
+  const side = Math.round(meta.height * 1.85);
+  const gap = Math.round(side * 0.16);
   const full = await sharp({
     create: {
       width: side + gap + meta.width,
@@ -93,7 +107,7 @@ async function lockup(studioColor) {
       {
         input: text,
         left: side + gap,
-        top: Math.round((side - meta.height) / 2),
+        top: Math.round((side - meta.height) / 2 + side * 0.04),
       },
     ])
     .png()
@@ -105,9 +119,11 @@ const jobs = [
   [join(publicDir, "favicon-32.png"), sharp(await resize(32))],
   [join(publicDir, "icon-192.png"), sharp(await resize(192))],
   [join(publicDir, "icon-512.png"), sharp(await resize(512))],
-  [join(publicDir, "icon-512-maskable.png"), await fullBleed(512, 0.78)],
-  [join(publicDir, "apple-touch-icon.png"), await fullBleed(180, 0.9)],
+  [join(publicDir, "icon-512-maskable.png"), await fullBleed(512, 0.9)],
+  [join(publicDir, "apple-touch-icon.png"), await fullBleed(180, 1)],
   [join(publicDir, "brand", "logo.png"), await lockup(PRETO)],
+  // símbolo sozinho em alta, fundo transparente (redes, materiais)
+  [join(brandDir, "simbolo.png"), sharp(await resize(1024))],
   // para material em fundo escuro (o app não usa)
   [join(brandDir, "logo-escuro.png"), await lockup(CREME)],
 ];
