@@ -16,7 +16,8 @@ if (!process.env.DATABASE_URL) {
 }
 
 const sql = readFileSync(migrationPath, "utf8");
-const client = postgres(process.env.DATABASE_URL, { prepare: false });
+// max: 1 — migrations com BEGIN/COMMIT exigem uma única conexão
+const client = postgres(process.env.DATABASE_URL, { prepare: false, max: 1 });
 
 try {
   await client.unsafe(sql);

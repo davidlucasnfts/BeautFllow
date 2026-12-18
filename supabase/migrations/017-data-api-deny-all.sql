@@ -1,7 +1,8 @@
 -- 2026-12-09 — Data API do Supabase: negação total para anon/authenticated
 --
 -- STATUS: aplicada e validada no banco de TESTE (studioflow-teste) em 12/12/2026.
---         AINDA NÃO aplicada em PRODUÇÃO (aguarda aprovação do David e cópia de segurança em dia).
+--         Aplicada em PRODUÇÃO em 18/12/2026 (aprovada pelo David, com backup do mesmo dia).
+--         Nota: em produção as 14 policies e a função já não existiam (os DROP só avisaram).
 --         Detalhes: docs/testes/seguranca-2026-12-09.md
 --
 -- Por quê: o app NÃO usa a Data API (/rest/v1). O navegador fala só com o servidor
