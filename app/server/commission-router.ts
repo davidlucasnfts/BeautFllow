@@ -54,13 +54,17 @@ export const commissionRouter = createRouter({
       z.object({
         salonId: z.number(),
         professionalId: z.number().optional(),
+        fromDate: z.string().optional(),
+        toDate: z.string().optional(),
       })
     )
     .query(async ({ input, ctx }) => {
       await assertSalonAdmin(ctx.user.id, input.salonId);
       return getProfessionalPayments(
         input.salonId,
-        input.professionalId
+        input.professionalId,
+        input.fromDate,
+        input.toDate
       );
     }),
 

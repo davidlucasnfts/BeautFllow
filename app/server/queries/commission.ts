@@ -63,8 +63,15 @@ function paymentDateConditions(
 }
 
 /**
- * Resumo de comissões por profissional: total devido (atendimentos concluídos
- * pagos × taxa de comissão atual), total já pago e saldo.
+ * Resumo de comissões por profissional no período.
+ *
+ * - totalCommission: comissão dos atendimentos concluídos no período, usando o
+ *   valor GRAVADO no fechamento (financial_records.commissionAmount). Mudar a
+ *   taxa do profissional depois não altera atendimentos já fechados.
+ * - totalPaid: pagamentos feitos dentro do período.
+ * - balance: saldo ACUMULADO até o fim do período (tudo que foi devido menos
+ *   tudo que foi pago até essa data). Assim, pagar em dezembro a comissão de
+ *   novembro quita a dívida em vez de "sobrar" saldo em novembro.
  */
 export async function getCommissionSummary(
   salonId: number,
@@ -87,13 +94,14 @@ export async function getCommissionSummary(
   ];
   if (professionalId)
     apptBase.push(eq(appointments.professionalId, professionalId));
-  const apptConditions = [...apptBase, ...dateConditions(fromDate, toDate)];
+  // até o fim do período (sem início): o saldo é acumulado
+  const apptConditions = [...apptBase, ...dateConditions(undefined, toDate)];
 
   const apptRows = await db
     .select({
-      id: appointments.id,
       professionalId: appointments.professionalId,
-      amount: financialRecords.amount,
+      appointmentDate: appointments.appointmentDate,
+      commission: financialRecords.commissionAmount,
     })
     .from(appointments)
     .leftJoin(
@@ -108,43 +116,58 @@ export async function getCommissionSummary(
   const payBase = [eq(professionalPayments.salonId, salonId)];
   if (professionalId)
     payBase.push(eq(professionalPayments.professionalId, professionalId));
-  const payConditions = [...payBase, ...paymentDateConditions(fromDate, toDate)];
+  const payConditions = [
+    ...payBase,
+    ...paymentDateConditions(undefined, toDate),
+  ];
 
   const payments = await db
     .select({
       professionalId: professionalPayments.professionalId,
       amount: professionalPayments.amount,
+      paidAt: professionalPayments.paidAt,
     })
     .from(professionalPayments)
     .where(and(...payConditions));
 
+  const inPeriod = (date: string) => !fromDate || date >= fromDate;
+
   const commissionByPro: Record<number, number> = {};
+  const commissionToDate: Record<number, number> = {};
   for (const row of apptRows) {
     if (!row.professionalId) continue;
-    const pro = pros.find(p => p.id === row.professionalId);
-    if (!pro) continue;
-    const amount = Number(row.amount ?? 0);
-    const rate = Number(pro.commissionRate ?? 0);
-    commissionByPro[row.professionalId] =
-      (commissionByPro[row.professionalId] ?? 0) + (amount * rate) / 100;
+    const value = Number(row.commission ?? 0);
+    commissionToDate[row.professionalId] =
+      (commissionToDate[row.professionalId] ?? 0) + value;
+    if (inPeriod(String(row.appointmentDate))) {
+      commissionByPro[row.professionalId] =
+        (commissionByPro[row.professionalId] ?? 0) + value;
+    }
   }
 
   const paidByPro: Record<number, number> = {};
+  const paidToDate: Record<number, number> = {};
   for (const row of payments) {
-    paidByPro[row.professionalId] =
-      (paidByPro[row.professionalId] ?? 0) + Number(row.amount);
+    const value = Number(row.amount);
+    paidToDate[row.professionalId] =
+      (paidToDate[row.professionalId] ?? 0) + value;
+    if (inPeriod(String(row.paidAt))) {
+      paidByPro[row.professionalId] =
+        (paidByPro[row.professionalId] ?? 0) + value;
+    }
   }
 
   return pros.map(p => {
     const total = commissionByPro[p.id] ?? 0;
     const paid = paidByPro[p.id] ?? 0;
+    const balance = (commissionToDate[p.id] ?? 0) - (paidToDate[p.id] ?? 0);
     return {
       professionalId: p.id,
       name: p.name,
       commissionRate: String(p.commissionRate),
       totalCommission: total.toFixed(2),
       totalPaid: paid.toFixed(2),
-      balance: (total - paid).toFixed(2),
+      balance: balance.toFixed(2),
     };
   });
 }
@@ -177,8 +200,6 @@ export async function getCommissionPerformance(
     };
   }
 
-  const rate = Number(pro.commissionRate ?? 0);
-
   const rows = await db
     .select({
       id: appointments.id,
@@ -187,6 +208,7 @@ export async function getCommissionPerformance(
       clientName: clients.name,
       serviceName: services.name,
       amount: financialRecords.amount,
+      commission: financialRecords.commissionAmount,
     })
     .from(appointments)
     .leftJoin(
@@ -224,7 +246,8 @@ export async function getCommissionPerformance(
         clientName: r.clientName,
         serviceName: r.serviceName,
         amount: amount.toFixed(2),
-        commissionAmount: ((amount * rate) / 100).toFixed(2),
+        // valor gravado no fechamento (taxa da época), não a taxa de hoje
+        commissionAmount: Number(r.commission ?? 0).toFixed(2),
       };
     }),
   };
@@ -233,12 +256,15 @@ export async function getCommissionPerformance(
 /** Lista os pagamentos feitos aos profissionais (opcionalmente filtrado). */
 export async function getProfessionalPayments(
   salonId: number,
-  professionalId?: number
+  professionalId?: number,
+  fromDate?: string,
+  toDate?: string
 ): Promise<PaymentWithName[]> {
   const db = getDb();
   const base = [eq(professionalPayments.salonId, salonId)];
   if (professionalId)
     base.push(eq(professionalPayments.professionalId, professionalId));
+  base.push(...paymentDateConditions(fromDate, toDate));
   const rows = await db
     .select({
       payment: professionalPayments,

@@ -21,7 +21,9 @@ const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
 // quadrado que contém o calendário inteiro (argolas e ponta do S) na arte 4096x4096
 const SQUARE = { left: 640, top: 600, width: 2840, height: 2840 };
 
-/** símbolo com fundo transparente, recortado no quadrado do calendário */
+/** símbolo com fundo transparente, recortado no quadrado do calendário.
+ *  erode: quanto recolher a borda das partes âmbar; as partes claras (argolas
+ *  brancas) não recolhem, para não perderem o formato original */
 async function buildMark(erode = 2) {
   const base = sharp(source).removeAlpha().extract(SQUARE);
   const { data, info } = await base.clone().raw().toBuffer({ resolveWithObject: true });
@@ -49,12 +51,24 @@ async function buildMark(erode = 2) {
   const mask = Buffer.alloc(w * h);
   for (let p = 0; p < mask.length; p++) mask[p] = bg[p] ? 0 : 255;
   // recolhe a borda (tira o halo creme) e suaviza o contorno
-  const alpha = await sharp(mask, { raw: { width: w, height: h, channels: 1 } })
-    .dilate(erode) // no sharp, dilate encolhe a área branca da máscara
-    .blur(1.2)
-    .extractChannel(0)
-    .raw()
-    .toBuffer();
+  const shrink = n => {
+    const img = sharp(mask, { raw: { width: w, height: h, channels: 1 } });
+    // no sharp, dilate encolhe a área branca da máscara
+    return (n > 0 ? img.dilate(n) : img)
+      .blur(1.2)
+      .extractChannel(0)
+      .raw()
+      .toBuffer();
+  };
+  const alpha = await shrink(erode);
+  if (erode > 2) {
+    const light = await shrink(0);
+    // pixel claro (argola branca) usa a borda leve, o âmbar usa a recolhida
+    for (let p = 0; p < alpha.length; p++) {
+      const minC = Math.min(smooth[p * 3], smooth[p * 3 + 1], smooth[p * 3 + 2]);
+      if (minC > 225) alpha[p] = light[p];
+    }
+  }
   return sharp(data, { raw: { width: w, height: h, channels: 3 } })
     .joinChannel(alpha, { raw: { width: w, height: h, channels: 1 } })
     .png()
