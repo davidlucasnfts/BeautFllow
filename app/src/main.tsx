@@ -37,7 +37,10 @@ if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element not found");
-createRoot(rootElement).render(
+createRoot(rootElement, {
+  // erro que derruba a tela vai para o Sentry (sem efeito se não estiver ligado)
+  onUncaughtError: Sentry.reactErrorHandler(),
+}).render(
   <StrictMode>
     <BrowserRouter>
       <TRPCProvider>

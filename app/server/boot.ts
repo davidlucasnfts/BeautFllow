@@ -230,12 +230,28 @@ app.get("/api/pwa-manifest", c => {
 
 // tRPC handler
 app.use("/api/trpc/*", async c => {
-  return fetchRequestHandler({
+  let reported = false;
+  const response = await fetchRequestHandler({
     endpoint: "/api/trpc",
     req: c.req.raw,
     router: appRouter,
     createContext,
+    // erros de validação e permissão são esperados; só falha do servidor vai
+    // para o Sentry (sem dados do usuário, só a rota e a mensagem)
+    onError({ error, path }) {
+      if (error.code !== "INTERNAL_SERVER_ERROR") return;
+      console.error(`[trpc] ${path ?? "?"}:`, error.cause ?? error);
+      if (process.env.SENTRY_DSN) {
+        Sentry.captureException(error.cause ?? error, {
+          tags: { trpcPath: path ?? "unknown" },
+        });
+        reported = true;
+      }
+    },
   });
+  // na Vercel a função pode congelar logo após responder: envia antes
+  if (reported) await Sentry.flush(2000);
+  return response;
 });
 
 app.all("/api/*", c => c.json({ error: "Not Found" }, 404));

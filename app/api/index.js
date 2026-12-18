@@ -107478,11 +107478,11 @@ async function getCommissionSummary(salonId, professionalId, fromDate, toDate2) 
   ];
   if (professionalId)
     apptBase.push(eq(appointments.professionalId, professionalId));
-  const apptConditions = [...apptBase, ...dateConditions(fromDate, toDate2)];
+  const apptConditions = [...apptBase, ...dateConditions(void 0, toDate2)];
   const apptRows = await db.select({
-    id: appointments.id,
     professionalId: appointments.professionalId,
-    amount: financialRecords.amount
+    appointmentDate: appointments.appointmentDate,
+    commission: financialRecords.commissionAmount
   }).from(appointments).leftJoin(
     financialRecords,
     and(
@@ -107493,34 +107493,46 @@ async function getCommissionSummary(salonId, professionalId, fromDate, toDate2) 
   const payBase = [eq(professionalPayments.salonId, salonId)];
   if (professionalId)
     payBase.push(eq(professionalPayments.professionalId, professionalId));
-  const payConditions = [...payBase, ...paymentDateConditions(fromDate, toDate2)];
+  const payConditions = [
+    ...payBase,
+    ...paymentDateConditions(void 0, toDate2)
+  ];
   const payments = await db.select({
     professionalId: professionalPayments.professionalId,
-    amount: professionalPayments.amount
+    amount: professionalPayments.amount,
+    paidAt: professionalPayments.paidAt
   }).from(professionalPayments).where(and(...payConditions));
+  const inPeriod = (date6) => !fromDate || date6 >= fromDate;
   const commissionByPro = {};
+  const commissionToDate = {};
   for (const row of apptRows) {
     if (!row.professionalId) continue;
-    const pro = pros.find((p) => p.id === row.professionalId);
-    if (!pro) continue;
-    const amount = Number(row.amount ?? 0);
-    const rate = Number(pro.commissionRate ?? 0);
-    commissionByPro[row.professionalId] = (commissionByPro[row.professionalId] ?? 0) + amount * rate / 100;
+    const value = Number(row.commission ?? 0);
+    commissionToDate[row.professionalId] = (commissionToDate[row.professionalId] ?? 0) + value;
+    if (inPeriod(String(row.appointmentDate))) {
+      commissionByPro[row.professionalId] = (commissionByPro[row.professionalId] ?? 0) + value;
+    }
   }
   const paidByPro = {};
+  const paidToDate = {};
   for (const row of payments) {
-    paidByPro[row.professionalId] = (paidByPro[row.professionalId] ?? 0) + Number(row.amount);
+    const value = Number(row.amount);
+    paidToDate[row.professionalId] = (paidToDate[row.professionalId] ?? 0) + value;
+    if (inPeriod(String(row.paidAt))) {
+      paidByPro[row.professionalId] = (paidByPro[row.professionalId] ?? 0) + value;
+    }
   }
   return pros.map((p) => {
     const total = commissionByPro[p.id] ?? 0;
     const paid = paidByPro[p.id] ?? 0;
+    const balance = (commissionToDate[p.id] ?? 0) - (paidToDate[p.id] ?? 0);
     return {
       professionalId: p.id,
       name: p.name,
       commissionRate: String(p.commissionRate),
       totalCommission: total.toFixed(2),
       totalPaid: paid.toFixed(2),
-      balance: (total - paid).toFixed(2)
+      balance: balance.toFixed(2)
     };
   });
 }
@@ -107538,14 +107550,14 @@ async function getCommissionPerformance(salonId, professionalId, fromDate, toDat
       appointments: []
     };
   }
-  const rate = Number(pro.commissionRate ?? 0);
   const rows = await db.select({
     id: appointments.id,
     appointmentDate: appointments.appointmentDate,
     startTime: appointments.startTime,
     clientName: clients.name,
     serviceName: services.name,
-    amount: financialRecords.amount
+    amount: financialRecords.amount,
+    commission: financialRecords.commissionAmount
   }).from(appointments).leftJoin(
     financialRecords,
     and(
@@ -107576,16 +107588,18 @@ async function getCommissionPerformance(salonId, professionalId, fromDate, toDat
         clientName: r.clientName,
         serviceName: r.serviceName,
         amount: amount.toFixed(2),
-        commissionAmount: (amount * rate / 100).toFixed(2)
+        // valor gravado no fechamento (taxa da época), não a taxa de hoje
+        commissionAmount: Number(r.commission ?? 0).toFixed(2)
       };
     })
   };
 }
-async function getProfessionalPayments(salonId, professionalId) {
+async function getProfessionalPayments(salonId, professionalId, fromDate, toDate2) {
   const db = getDb();
   const base = [eq(professionalPayments.salonId, salonId)];
   if (professionalId)
     base.push(eq(professionalPayments.professionalId, professionalId));
+  base.push(...paymentDateConditions(fromDate, toDate2));
   const rows = await db.select({
     payment: professionalPayments,
     professionalName: professionals.name
@@ -107658,13 +107672,17 @@ var commissionRouter = createRouter({
   payments: authedQuery.input(
     external_exports.object({
       salonId: external_exports.number(),
-      professionalId: external_exports.number().optional()
+      professionalId: external_exports.number().optional(),
+      fromDate: external_exports.string().optional(),
+      toDate: external_exports.string().optional()
     })
   ).query(async ({ input: input2, ctx }) => {
     await assertSalonAdmin(ctx.user.id, input2.salonId);
     return getProfessionalPayments(
       input2.salonId,
-      input2.professionalId
+      input2.professionalId,
+      input2.fromDate,
+      input2.toDate
     );
   }),
   pay: authedQuery.input(
@@ -108693,12 +108711,27 @@ app.get("/api/pwa-manifest", (c) => {
   });
 });
 app.use("/api/trpc/*", async (c) => {
-  return fetchRequestHandler({
+  let reported = false;
+  const response = await fetchRequestHandler({
     endpoint: "/api/trpc",
     req: c.req.raw,
     router: appRouter,
-    createContext
+    createContext,
+    // erros de validação e permissão são esperados; só falha do servidor vai
+    // para o Sentry (sem dados do usuário, só a rota e a mensagem)
+    onError({ error: error66, path: path2 }) {
+      if (error66.code !== "INTERNAL_SERVER_ERROR") return;
+      console.error(`[trpc] ${path2 ?? "?"}:`, error66.cause ?? error66);
+      if (process.env.SENTRY_DSN) {
+        captureException(error66.cause ?? error66, {
+          tags: { trpcPath: path2 ?? "unknown" }
+        });
+        reported = true;
+      }
+    }
   });
+  if (reported) await flush(2e3);
+  return response;
 });
 app.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));
 var boot_default = app;
