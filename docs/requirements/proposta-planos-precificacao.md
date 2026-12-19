@@ -1,170 +1,74 @@
-# Proposta de Planos e Precificação — StudioFlow
+# Planos e Precificação — StudioFlow
 
-> **Data:** 06/09/2026
+> **Data:** 18/12/2026 (substitui a proposta de 06/09/2026)
 > **Função:** Referência única sobre precificação, planos e posicionamento
-> **⚠️ STATUS: PROPOSTA — sujeita à decisão do David. Nenhum valor aqui é definitivo.**
+> **Status:** DECIDIDO pelo David em 18/12/2026. Preços podem ser ajustados depois após validar com donos de salão (trocar valor é simples).
 
 ---
 
-## Resumo Executivo
+## 1. Decisão
 
-> **Proposta inicial:** 3 planos — um gratuito como porta de entrada e dois pagos
->
-> | Plano | Preço sugerido | Público-alvo |
-> |---|---|---|
-> | **Grátis** | R$ 0/mês | Salão começando agora, 1 profissional |
-> | **Pro** | R$ 99/mês | Salão/barbearia estabelecida, até 5 profissionais |
-> | **Estabelecimento** | R$ 199/mês | Clínica de estética, múltiplas unidades |
->
-> **Base de cálculo:** custo de infra por salão (ver `docs/runbooks/estrategia-infra-escala.md`) — margem estimada 75-85% no Pro
+| Plano | Ícone | Profissionais | Preço mensal | Anual (2 meses grátis) |
+|---|---|---|---|---|
+| **Start** | Broto (`Sprout`) | 1 | R$ 39,90 | R$ 399/ano |
+| **Pro** ⭐ (foco de venda) | Estrela (`Star`) | até 5 | R$ 69,90 | R$ 699/ano |
+| **Premium** | Diamante (`Gem`) | até 10 (acima disso, sob consulta) | R$ 99,90 | R$ 999/ano |
 
----
+Regras:
+- **Tudo incluso em todos os planos** (agenda, financeiro, comissões, estoque, página de agendamento). A única diferença é o número de profissionais.
+- **Teste grátis de 14 dias, sem cartão.** Não existe plano grátis permanente.
+- **Sem fidelidade.** Cancela quando quiser.
+- **Preço de fundador:** os primeiros salões mantêm o valor para sempre (quantidade a definir).
+- **Troca de plano:** de 6 a 10 profissionais é o Premium. Quem está no Pro e tenta cadastrar o 6º profissional vê um aviso oferecendo a troca, sem perder dados. Acima de 10, sob consulta.
+- **Lembrete automático no WhatsApp:** ainda não existe. Quando existir, entra no Pro e no Premium (concorrentes grandes cobram à parte).
+- **Tema do segmento:** a escolha entre os 3 temas do segmento pode virar vantagem do Pro e do Premium (mecânica já pronta em `segment-palettes.ts` + `salons.settings`).
 
-## 1. Contexto do Nicho
+## 2. Por que mudou em relação à proposta de setembro
 
-Sistemas de gestão para salão/barbearia/estética no Brasil costumam cobrar entre **R$ 80 e R$ 300/mês** por unidade, geralmente com:
-- Limite de profissionais ou agendamentos
-- WhatsApp de confirmação como diferencial pago
-- Cobrança por unidade/filial adicional
+A proposta antiga (Grátis / Pro R$ 99 / Estabelecimento R$ 199) foi escrita antes da pesquisa de concorrentes:
+- R$ 99 por até 5 profissionais ficava no nível de Avec e Trinks, que têm marketplace e pagamentos integrados; o StudioFlow não tem.
+- Prometia WhatsApp no Pro, função que o app ainda não tem.
+- O plano de R$ 199 vendia filiais, que o sistema não suporta.
+- O plano grátis com limites exigia contadores e bloqueios e gerava suporte; os concorrentes desta faixa usam teste, não grátis permanente.
 
-**Diferenciais do StudioFlow para justificar preço:**
-- Multi-tenant nativo com isolamento real (RLS + 404 cross-tenant)
-- Comunicação integrada (confirmação de agendamento)
-- Onboarding simples — nicho não tolera sistema complexo
+## 3. Mercado (pesquisa de 18/12/2026)
 
----
+Fonte: `StudioFlow-02-concorrentes-precos.md` (material do Muse; preços das páginas oficiais, sujeitos a promoção).
 
-## 2. Por que 3 Planos?
+| Concorrente | Preço (1–2 profissionais) | Observação |
+|---|---|---|
+| Trinks | R$ 110/mês (R$ 76 no anual) | marketplace; WhatsApp e nota são adicionais |
+| Avec | R$ 99,90/mês (R$ 88,90 no anual) | pagamentos e IA no WhatsApp; add-ons |
+| Booksy | R$ 99,99/mês + R$ 20 por agenda extra | marketplace |
+| AgendyZap | R$ 39,90 (1), R$ 59,90 (até 5), R$ 119,90 (até 10) | lembrete no WhatsApp incluído |
+| BarbeiroApp | a partir de R$ 29,90 | 1 profissional |
+| AppBarber | R$ 79,90 | teste de 30 dias |
+| Sistema Beauty | R$ 99 fixo | salão inteiro |
 
-| Argumento a favor | Argumento contra |
-|---|---|
-| Grátis reduz fricção de adoção (salão pequeno testa sem risco) | Plano grátis gera custo de suporte |
-| Grátis vira funil natural para o Pro | Pode congestionar o free tier da infra |
-| Pro vs Estabelecimento segmenta por tamanho | Decisão binária seria mais simples de vender |
+Posicionamento: abaixo de Trinks/Booksy para equipe, acima de agenda-only barata, justificado pela gestão completa, preço fixo simples, sem adicional escondido e sem fidelidade. Não competimos em marketplace.
 
-**Decisão proposta:** manter os 3, mas com limites duros no Grátis (sem WhatsApp, sem relatórios) para forçar upgrade natural.
+## 4. Pendências
 
----
+| # | Item | Status |
+|---|---|---|
+| 1 | Validar preços com 3–5 donos de salão | ⏳ recomendado antes de divulgar |
+| 2 | Quantos salões terão preço de fundador | ⏳ a definir |
+| 3 | Gateway de pagamento (Mercado Pago, Stripe ou Asaas) | ⏳ comparar taxas e recomendar |
+| 4 | Imposto/nota fiscal da mensalidade | ⏳ conversar com contador |
 
-## 3. Os 3 Planos Propostos
-
-### Plano Grátis
-
-| Item | Limite proposto |
-|---|---|
-| **Preço** | R$ 0/mês |
-| **Profissionais** | 1 |
-| **Agendamentos/mês** | Até 100 |
-| **Clientes na base** | Até 200 |
-| **Relatórios** | ❌ Dashboard básico apenas |
-| **Comunicação (WhatsApp/SMS)** | ❌ |
-| **Financeiro** | ✅ Lançamentos simples |
-| **Suporte** | Documentação/e-mail |
-| **Audit log** | ✅ (requisito de segurança, não é diferencial) |
-
-**Público-alvo:** autônomo começando sozinho, barbearia de 1 cadeira.
-
----
-
-### Plano Pro ⭐ (foco de venda)
-
-| Item | Limite proposto |
-|---|---|
-| **Preço** | R$ 99/mês |
-| **Profissionais** | Até 5 |
-| **Agendamentos/mês** | Ilimitado |
-| **Clientes na base** | Ilimitado |
-| **Relatórios** | ✅ PDF/CSV |
-| **Comunicação** | ✅ Confirmação de agendamento (1 número) |
-| **Financeiro** | ✅ Completo + comissões |
-| **Suporte** | WhatsApp + e-mail |
-| **Onboarding** | ❌ (ou pago à parte) |
-
-**Público-alvo:** salão com 2-5 profissionais, barbearia estabelecida.
-
----
-
-### Plano Estabelecimento
-
-| Item | Limite proposto |
-|---|---|
-| **Preço** | R$ 199/mês |
-| **Profissionais** | Ilimitado |
-| **Unidades/filiais** | Até 3 |
-| **Relatórios** | ✅ Avançados + comparativo entre unidades |
-| **Comunicação** | ✅ Múltiplos números + campanhas segmentadas |
-| **Suporte** | WhatsApp + e-mail + telefone |
-| **Onboarding** | ✅ Configuração inicial inclusa |
-
-**Público-alvo:** clínica de estética, rede de barbearias, salão grande.
-
----
-
-## 4. Justificativa dos Limites
-
-| Limite | Por quê |
-|---|---|
-| Profissionais como eixo de cobrança | Reflete tamanho do negócio e valor percebido — padrão do nicho |
-| Agendamentos limitados só no Grátis | Evita abuso do free tier sem punir cliente pagante |
-| WhatsApp só no Pro+ | Custo variável real (API por número) — não cabe no Grátis |
-| Filiais no Estabelecimento | Multi-unidade é sinal claro de negócio maduro e com orçamento |
-| Sem limite de clientes no Pro | Dados de cliente não custam quase nada de infra — limitar seria anti-venda |
-
----
-
-## 5. Custos e Margem Estimados
-
-Base: Supabase Pro (R$ ~135/mês) atende ~150 salões (ver estratégia de infra).
-
-| Cenário | Salões Pro | Salões Estab. | Receita | Custo infra | Margem |
-|---|---|---|---|---|---|
-| 10 salões | 8 | 2 | R$ 1.190 | ~R$ 135 (Pro) | ~89% |
-| 30 salões | 24 | 6 | R$ 3.570 | ~R$ 135 | ~96% |
-| 60 salões | 48 | 12 | R$ 7.152 | ~R$ 270 (Pro+extras) | ~96% |
-
-> Custo por salão cai com escala — margem melhora, não piora. Limite de 500 MB do free é o gargalo antes de qualquer receita.
-
----
-
-## 6. Regras de Upgrade Propostas
-
-| Situação | Ação |
-|---|---|
-| Salão passa de 1 profissional | Banner no app + e-mail oferecendo Pro (trial 7 dias) |
-| Salão atinge 80% do limite de agendamentos Grátis | Alerta in-app + oferta de upgrade |
-| Quer WhatsApp de confirmação | Upgrade para Pro (custou real) |
-| Quer 2ª unidade | Upgrade para Estabelecimento |
-
----
-
-## 7. Decisões Pendentes (⚠️ aguardando David)
-
-| # | Decisão | Recomendação | Status |
-|---|---|---|---|
-| 1 | Preços finais (R$ 99 / R$ 199)? | Validar com 3-5 donos de salão reais | ⏳ Pendente |
-| 2 | Plano anual com desconto? | Sim — 2 meses grátis (~17% off) | ⏳ Pendente |
-| 3 | Trial do Pro gratuito? | Sim — 7 dias, sem cartão | ⏳ Pendente |
-| 4 | Taxa de setup/onboarding pago? | Não — onboarding do Pro faz parte da venda | ⏳ Pendente |
-| 5 | Limite do Grátis: agendamentos ou clientes? | Manter ambos (100 agend./200 clientes) | ⏳ Pendente |
-| 6 | Quando implementar cobrança? | Após 10 salões ativos usando de graça | ⏳ Pendente |
-| 7 | Gateway de pagamento? | Mercado Pago ou Stripe (verificar taxas no Brasil) | ⏳ Pendente |
-| 8 | Escolha de tema como vantagem de plano pago? | Sim — Grátis fica no tema padrão do segmento; Pro+ escolhe entre os 3 temas do segmento (mecânica já pronta em `segment-palettes.ts` + `salons.settings`; só falta o bloqueio por plano quando existir cobrança) | ⏳ Pendente |
-
----
-
-## 8. Checklist para Lançar os Planos
+## 5. Checklist de implementação (Etapa 7)
 
 ```
-□ David aprova preços e limites desta proposta
-□ Validar preços com 3-5 donos de salão potenciais
-□ Criar tabela `plans`/`subscriptions` no banco (migration)
-□ Implementar enforcement dos limites no backend (por salonId)
-□ Criar página de preços no app/marketing
-□ Configurar gateway de pagamento + webhooks
-□ Configurar alertas de uso (80% do limite do plano)
-□ Definir upgrade/downgrade automático ou manual
+□ Tabela de assinaturas no banco (plano, status, início do teste, vencimento) — migration
+□ Teste de 14 dias começa no cadastro do salão
+□ Limite de profissionais por plano no servidor, com aviso de troca de plano
+□ Tela de planos/preços e de assinatura dentro do app
+□ Gateway + webhooks (pagamento aprovado, falhou, cancelado)
+□ O que acontece quando o teste acaba ou o pagamento falha (bloqueio gentil, dados preservados)
+□ Aviso por e-mail perto do fim do teste
+□ Testes automatizados e plano de teste (TC-COB-xx)
 ```
 
 ---
 
-> **Relacionado:** `docs/runbooks/estrategia-infra-escala.md` (custos de infra por fase) e `docs/requirements/regras-de-negocio.md` (RNs de enforcement de limites por plano, a definir).
+> **Relacionado:** `docs/runbooks/estrategia-infra-escala.md` (custos de infra) e `docs/requirements/regras-de-negocio.md`.

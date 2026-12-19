@@ -150,6 +150,12 @@ SaaS multi-tenant de gestão para salões de beleza. React 19 + TypeScript + Vit
 | Fluxos testados ponta a ponta (32/32): concluir não duplica lançamento, comissão sempre calculada, estornos descontados do ganho líquido, agenda recusa horário ocupado com aviso claro | 14/12 |
 | Acessibilidade: todos os 9 temas com contraste mínimo AA, foco visível, campos com rótulo para leitor de tela, calendário em português; Lilás Luxo escurecido | 15/12 |
 | Homologação local aprovada pelo David (temas distintos, notificação no celular, navegação de dias na agenda) | 18/12 |
+| Publicação em produção + migration 017 aplicada + Data API desligada pelo David; testes em produção aprovados | 18/12 |
+| Comissões corrigidas: o valor gravado no fechamento é a verdade, saldo acumulado entre meses, "Pago adiantado", histórico por mês com exclusão, "Todos" ordenado por saldo e sem profissionais parados | 18/12 |
+| Ícone do app no celular com as argolas do calendário idênticas ao original | 18/12 |
+| Monitoramento: erros do servidor e das telas no Sentry (projeto `studioflow`), alarme "StudioFlow no ar" a cada 5 min | 18/12 |
+| Funil próprio (visitas anônimas, cadastros, salões, 1º agendamento) na tela `/funil`, só para o administrador (migration 018, papel `admin`) | 18/12 |
+| Planos decididos: Start R$ 39,90 (1 prof.), Pro R$ 69,90 (até 5), Premium R$ 99,90 (até 10); 14 dias grátis; cobrança ainda não construída (`docs/requirements/proposta-planos-precificacao.md`) | 18/12 |
 
 ---
 
